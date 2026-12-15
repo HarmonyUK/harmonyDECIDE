@@ -1,0 +1,82 @@
+<%# Override of decidim-comments 0.32.3 comments/inline.erb, ported from SocFed's
+    0.31.5 override (memberscharter-26d5a6, memberscharter-186912). Stock renders the
+    mobile "Add comment" button for anyone signed in, but the form it opens only
+    exists when can_add_comments? is true. In single-comment view (?commentId=,
+    every comment notification link) a member with no space role gets no form, so
+    the button did nothing. Changes from stock:
+    1. The mobile button renders only when the form does.
+    2. In single-comment view, when the full thread would accept a comment from
+       this user, an "Add comment" link goes to the full thread's form instead.
+    3. #socfed-add-comment marks where the form sits; the script below scrolls to
+       it once the comments have loaded.
+    4. The script opens the mobile form at any width the button shows at, and
+       binds the close button again after a reload.js.erb swap. %>
+<div id="comments">
+  <div class="comments">
+    <%= user_comments_blocked_warning %>
+    <div class="comments__header mt-8">
+      <h2 class="h4">
+        <% if single_comment? %>
+          <%= t("decidim.components.comments.comment_details_title") %>
+        <% else %>
+          <%= icon "chat-1-line", class: "fill-tertiary w-6 h-6 inline-block align-middle" %>
+          <span class="comments-count inline-block align-middle">
+            <%= t("decidim.components.comments.title", count: comments_count) %>
+          </span>
+        <% end %>
+      </h2>
+      <% if two_columns_layout? %>
+        <div class="md:hidden"><%= render :order_control %></div>
+      <% else %>
+        <%= render :order_control %>
+      <% end %>
+    </div>
+    <%= single_comment_warning %>
+    <%= blocked_comments_warning %>
+    <div id="socfed-add-comment"></div>
+    <%= add_comment %>
+    <% if user_signed_in? && can_add_comments? %>
+      <button class="button button__lg button__secondary flex md:hidden w-full h-9 text-sm add-comment-mobile">
+        <%= t("add_comment", scope: "decidim.components.add_comment_form") %>
+      </button>
+    <% elsif user_signed_in? && single_comment? && !comments_blocked? && !user_comments_blocked? %>
+      <%= link_to t("add_comment", scope: "decidim.components.add_comment_form"),
+                  "#{commentable_path}#socfed-add-comment",
+                  class: "button button__lg button__secondary w-full h-9 text-sm socfed-add-comment-full-thread" %>
+    <% end %>
+    <%= render_comments %>
+  </div>
+</div>
+<script>
+  (function () {
+    var form = document.getElementById("add-comment-anchor");
+    if (!form) return;
+    document.querySelectorAll("#comments .add-comment-mobile").forEach(function (button) {
+      button.addEventListener("click", function () {
+        form.classList.remove("hidden");
+        form.classList.add("fullscreen");
+      });
+    });
+    // reload.js.erb (sort order change) swaps this cell in with jQuery .html(),
+    // which runs this script again but not the stock binding of the close button.
+    var close = form.querySelector(".close-add-comment-fullscreen");
+    if (close) {
+      close.addEventListener("click", function () {
+        form.classList.add("hidden");
+        form.classList.remove("fullscreen");
+      });
+    }
+  }());
+  (function () {
+    if (window.location.hash !== "#socfed-add-comment") return;
+    // scroll once per page load, not again after a reload.js.erb swap
+    if (window.socfedAddCommentScrollArmed) return;
+    window.socfedAddCommentScrollArmed = true;
+    document.addEventListener("comments:loaded", function () {
+      setTimeout(function () {
+        var target = document.getElementById("socfed-add-comment");
+        if (target) target.scrollIntoView({ block: "center" });
+      }, 0);
+    }, { once: true });
+  }());
+</script>

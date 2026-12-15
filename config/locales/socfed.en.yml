@@ -1,0 +1,26 @@
+# Copy overrides ported from SocFed's app (app-level, wins over gem locales).
+# elections questions subtitle: corrects upstream decidim-elections 0.31.5
+# typo "questions fot this voting process" (bead memberscharter-c876df).
+# versions.dropdown.option_inline + socfed.diff.*: the amendment inline diff
+# (bead memberscharter-e1efd4), added by
+# config/initializers/socfed_amendment_inline_diff.rb.
+# socfed.amendments.form_errors_title: the error summary shown at the top of
+# the amendment form (bead memberscharter-51f6c4); consumed by the app override
+# of decidim/amendments/_edit_form_fields.html.erb.
+en:
+  decidim:
+    elections:
+      elections:
+        questions:
+          subtitle: 'These are the questions for this voting process:'
+  socfed:
+    amendments:
+      form_errors_title: "Your amendment was not saved. Please fix the following:"
+    diff:
+      legend_added: Added by this amendment
+      legend_removed: Removed by this amendment
+    omniauth:
+      finish_account_notice: "You're signed in — one last step: confirm your details below to finish creating your account."
+  versions:
+    dropdown:
+      option_inline: Inline changes

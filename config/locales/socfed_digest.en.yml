@@ -1,0 +1,50 @@
+# socfed_digest.en.yml -- bead memberscharter-0ee30e (epic 22a2ea, design
+# doc-jax, plan doc-fhm). Copy for the grouped notification digest
+# (config/initializers/socfed_digest_grouping.rb and
+# app/views/decidim/notifications_digest_mailer/). DRAFTS until the project lead approves
+# the old -> new table in the bead notes.
+#
+#   * decidim.notifications_digest_mailer.* overrides the stock digest strings.
+#     The stock subject has no frequency; the mailer now uses
+#     socfed_digest.subject.<daily|weekly> and falls back to the stock key,
+#     so the stock key is made frequency-neutral too.
+#   * "Stop following" is the real label of Decidim's follow button
+#     (decidim.follows.destroy.button), as in socfed_notification_emails.en.yml.
+#   * Deleted authors show decidim.profile.deleted ("Deleted supporter" in
+#     decidim_british_left.en.yml), the text the Floor itself shows.
+#
+# Checked by verify_decidim_emails.d/checks_digest.rb.
+en:
+  decidim:
+    notifications_digest_mailer:
+      subject: Your round-up from harmonyDECIDE
+      header:
+        daily: Your daily round-up
+        weekly: Your weekly round-up
+      hello: Hello %{name},
+      intro:
+        daily: Here is what happened yesterday in things you follow on harmonyDECIDE.
+        weekly: Here is what happened this week in things you follow on harmonyDECIDE.
+      outro: You get these emails because you follow these items or the people who wrote them. To stop, open an item on harmonyDECIDE and select "Stop following".
+      see_more: See all your notifications
+  socfed_digest:
+    subject:
+      daily: Your daily round-up from harmonyDECIDE
+      weekly: Your weekly round-up from harmonyDECIDE
+    preheader:
+      one: Activity on 1 item you follow
+      other: Activity on %{count} items you follow
+    date_format: "%A %-d %B %Y"
+    week_to: Week to %{date}
+    weekly_time_format: "%a %-d %b, %H:%M"
+    comments:
+      one: 1 new comment
+      other: "%{count} new comments"
+    other_updates:
+      one: 1 other update
+      other: "%{count} other updates"
+    earlier:
+      one: 1 earlier update on harmonyDECIDE
+      other: "%{count} earlier updates on harmonyDECIDE"
+    read_rest: Read the rest
+    change_emails: Change which emails you get

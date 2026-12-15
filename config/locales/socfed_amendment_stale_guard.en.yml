@@ -1,0 +1,17 @@
+en:
+  socfed:
+    amendments:
+      stale_base:
+        diff_heading: What has changed in the proposal since this amendment was written
+        diff_legend: "Struck through: no longer in the proposal. Highlighted: added to the proposal since."
+        unknown_base: We could not work out which version of the proposal this amendment was written against, so we cannot show what has changed. Compare the texts carefully before continuing.
+        accept:
+          title: This proposal has changed since the amendment was written
+          explanation: Accepting replaces the whole proposal with the text in the form below. Anything shown as changed here will be undone unless you add it to that text first.
+          confirm: I have checked that the text below keeps these changes
+          error: The proposal has changed since this amendment was written. Check the changes shown and tick the box before accepting.
+        publish:
+          title: The proposal has changed since you started this amendment
+          explanation: Your amendment is a copy of an older version of the proposal. If you publish it as it is, it will undo the changes shown here. Choose Modify to add them to your text first.
+          confirm: I have checked that my amendment keeps these changes
+          error: The proposal has changed since you started this amendment. Check the changes shown and tick the box before publishing.

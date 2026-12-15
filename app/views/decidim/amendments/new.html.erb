@@ -1,0 +1,32 @@
+<%#
+  SocFed override of decidim-core 0.31.5 app/views/decidim/amendments/new.html.erb
+  (bead memberscharter-43bb4f, doc-dyd). Diff from upstream: one hidden field carrying the
+  signed marker of the proposal version this page was rendered from, so the amendment's base
+  is the text the amender copied, not the text at the moment of saving. A re-render after a
+  failed save keeps the ORIGINAL marker. Everything else is stock. Re-check on every upgrade.
+%>
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+
+  <%= render partial: "wizard_header" %>
+
+  <%= decidim_form_for(@form, url: amends_path, method: :post) do |form| %>
+    <%= form.hidden_field :amendable_gid %>
+    <%= form.hidden_field :socfed_base_token, value: @form.socfed_base_token.presence || Socfed::AmendmentStaleGuard.base_token_for(amendable) %>
+
+    <div class="form__wrapper">
+      <%= render partial: "edit_form_fields", locals: { form:, original: :amendable } %>
+    </div>
+
+    <div class="form__wrapper-block flex-col-reverse md:flex-row justify-between">
+      <%= link_to wizard_aside_back_url(amendable), class: "button button__sm md:button__lg button__text-secondary" do %>
+        <%= icon "arrow-left-line" %>
+        <%= t("back", scope: "decidim.wizard_step_form.wizard_aside") %>
+      <% end %>
+      <button type="submit" class="button button__sm md:button__lg button__secondary">
+        <span><%= t("send", scope: "decidim.amendments.new") %></span>
+        <%= icon "arrow-right-line" %>
+      </button>
+    </div>
+  <% end %>
+
+<% end %>

@@ -1,0 +1,108 @@
+<%# Override of decidim-comments 0.32.3
+    app/cells/decidim/comments/two_columns_comments/show.erb, ported from
+    SocFed's 0.31.5 override (memberscharter-6fc18d, memberscharter-1df43e,
+    memberscharter-f37bb6). Re-verify on every Decidim upgrade.
+
+    Changes from stock:
+    1. The desktop columns come from socfed_columns (config/initializers/
+       socfed_two_column_sides.rb), so the lead side drawn for this render is
+       the left column.
+    2. Phones get a switch: Both sides | lead side (n) | other side (n), where
+       n is the side's total. It opens on Both sides. Picking a side hides the
+       other side's threads, using data-socfed-side from the comment_thread
+       override. Threads loaded later are filtered too.
+    3. Once the top comments are lifted (closed, or past the end time), the
+       phone list starts with them, lead side first. Stock 0.32 does not lift
+       them on phones.
+    4. socfed_phone_copy gives each phone-list comment its own ids (all but
+       comment_N), so its "..." menu and its edit and report dialogs work
+       apart from the desktop copy's.
+    5. The script runs the switch and defines window.socfedTwoColumnAddThread
+       for the create.js.erb override. %>
+<div id="desktopContainer" class="comments-two-columns card__grid-grid hidden md:grid">
+  <% socfed_columns.each do |col| %>
+    <%= render_column(col[:top], col[:comments], col[:icon], col[:title], col[:side], col[:has_more]) %>
+  <% end %>
+</div>
+
+<% socfed_counts = socfed_side_counts %>
+<div id="socfed-sides-<%= model.id %>" class="md:hidden" data-socfed-side-switch>
+  <p id="socfed-sides-<%= model.id %>-label" class="comment__opinion-label"><%= t("socfed.two_column_sides.switch_label") %></p>
+  <div class="comment__opinion-container" role="group" aria-labelledby="socfed-sides-<%= model.id %>-label">
+    <button type="button" class="is-active" aria-pressed="true" data-socfed-show="both"><%= t("socfed.two_column_sides.both") %></button>
+    <% socfed_columns.each do |col| %>
+      <button type="button" aria-pressed="false" data-socfed-show="<%= col[:side] %>">
+        <span><%= col[:title] %></span>
+        <span>(<span data-socfed-count="<%= col[:side] %>"><%= socfed_counts.fetch(col[:side], 0) %></span>)</span>
+      </button>
+    <% end %>
+  </div>
+</div>
+
+<div id="mobileContainer" class="comment-threads block md:hidden" aria-live="polite">
+  <%= comments_loading %>
+  <% socfed_phone_tops.each do |comment| %>
+    <%= socfed_phone_copy(cell("decidim/comments/comment_thread", comment, order:, top_comment: true)) %>
+  <% end %>
+  <% socfed_phone_comments.each do |comment| %>
+    <%= socfed_phone_copy(cell("decidim/comments/comment_thread", comment, order:)) %>
+  <% end %>
+  <% if @has_more_mobile %>
+    <%= controller.view_context.render partial: "decidim/comments/comments/load_more_comments", locals: { commentable: model, order:, offset: @mobile_comments.size } %>
+  <% end %>
+</div>
+
+<script>
+  (function () {
+    var sw = document.getElementById("socfed-sides-<%= model.id %>");
+    var list = document.getElementById("mobileContainer");
+    if (!sw || !list) return;
+    var current = "both";
+
+    function apply() {
+      list.querySelectorAll(":scope > .comment-thread").forEach(function (el) {
+        el.hidden = current !== "both" && el.getAttribute("data-socfed-side") !== current;
+      });
+      sw.querySelectorAll("[data-socfed-show]").forEach(function (b) {
+        var on = b.getAttribute("data-socfed-show") === current;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+
+    // The counts start as each side's total (the list may hold only its first
+    // page); a comment you post adds one to its side.
+    function bump(side) {
+      var c = sw.querySelector('[data-socfed-count="' + side + '"]');
+      if (c) c.textContent = String((parseInt(c.textContent, 10) || 0) + 1);
+    }
+
+    sw.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-socfed-show]");
+      if (!b) return;
+      current = b.getAttribute("data-socfed-show");
+      apply();
+    });
+    // reload.js.erb can swap this markup out; ignore events once it is gone.
+    document.addEventListener("comments:loaded", function () {
+      if (!sw.isConnected) return;
+      apply();
+    });
+    document.addEventListener("socfed:side-added", function (ev) {
+      if (!sw.isConnected) return;
+      var side = String(ev.detail.side);
+      if (ev.detail.own && current !== "both" && (side === "1" || side === "-1")) current = side;
+      if (ev.detail.own) bump(side);
+      apply();
+    });
+  }());
+
+  // Called by the create.js.erb override for two-sided debates. Stock 0.32
+  // addThread already adds the comment once, to the container visible now
+  // (a side column on desktop, the phone list on phones); this tells the
+  // switch about it.
+  window.socfedTwoColumnAddThread = function (component, html, side, own) {
+    component.addThread(html, side, own);
+    document.dispatchEvent(new CustomEvent("socfed:side-added", { detail: { side: side, own: own } }));
+  };
+</script>

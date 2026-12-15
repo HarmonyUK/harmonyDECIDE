@@ -1,0 +1,13 @@
+// ============================================
+// HIDE HOMEPAGE HERO "PARTICIPATE" BUTTON
+// ============================================
+
+// Target the exact hero CTA button by ID and class
+#hero-cta,
+a#hero-cta,
+.hero a#hero-cta {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

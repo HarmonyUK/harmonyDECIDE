@@ -1,0 +1,47 @@
+<%#
+  SocFed override of decidim-comments 0.31.5
+  app/views/decidim/comments/comments/delete.js.erb
+  (stock sha256 8cf64e8ff5beca0e4062dce0b61fc892bfe366d8a0c0748794b2f03d4c2143e5).
+  Bead memberscharter-1df43e. Re-verify on every Decidim upgrade.
+
+  A two-column debate draws each comment twice, desktop columns and phone
+  list, and both copies have the id comment_N. Stock removed the header and
+  footer from both copies but swapped the text for "Comment deleted" only in
+  the first, so a phone reader still saw the deleted text.
+
+  Change from stock: each step runs on every copy of comment_N, and the reply
+  form is removed under both its stock id and its phone-list id. The
+  turbo:load wrapper is stock: its dispatch re-runs Decidim's page-level
+  setup, which the comments rely on.
+%>
+document.addEventListener("turbo:load", () => {
+  const deleteDataHtml = '<%== j(render partial: "delete", locals: { comment: @comment }).strip %>';
+  const rootCommentableId = <%== "comments-for-#{@comment.root_commentable.commentable_type.demodulize}-#{@comment.root_commentable.id}".to_json %>;
+  const commentId = <%= @comment.id.to_json %>;
+  const sectionsToDelete = ["footer-grid", "reply"];
+
+  document.querySelectorAll(`[id="comment_${commentId}"]`).forEach((el) => {
+    const $comment = $(el);
+    const $content = $comment.children(".comment__content");
+
+    sectionsToDelete.forEach((section) => {
+      $comment.children("[data-comment-footer]").children(`.comment__${section}`).remove();
+    });
+    $comment.children(".comment__header").remove();
+    $comment.children("[data-comment-footer]").children("[data-additional-reply]").remove();
+
+    $content.replaceWith(deleteDataHtml);
+  });
+
+  [`comment${commentId}-reply`, `comment${commentId}-reply${<%== SocfedTwoColumnSides::PHONE_SUFFIX.to_json %>}`].forEach((id) => {
+    document.querySelectorAll(`[id="${id}"]`).forEach((el) => el.remove());
+  });
+
+  Rails.fire(document, "comments:loaded", {
+    commentsIds: [commentId]
+  });
+
+  $(".comments-count", $(`#${rootCommentableId}`)).text(<%== t("decidim.components.comments.title", count: @comment.root_commentable.comments_count).to_json %>);
+});
+
+document.dispatchEvent(new CustomEvent("turbo:load"));

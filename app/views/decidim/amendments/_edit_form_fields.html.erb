@@ -1,0 +1,48 @@
+<%#
+  SocFed override of decidim-core 0.31.5
+  app/views/decidim/amendments/_edit_form_fields.html.erb
+  (bead memberscharter-51f6c4).
+
+  Upstream renders validation errors ONLY inline underneath each field. An
+  amendment submits a full copy of the amendable's body, so on a long statement
+  the one actionable message - typically Decidim's EtiquetteValidator refusing
+  a "??" or "!!" anywhere in the text - lands thousands of pixels below the
+  fold on a phone. The member sees nothing but the generic "There was a problem
+  creating the amendment draft." flash and has no way to know what to change.
+
+  Diff from upstream: the error summary block below. Everything else is stock,
+  and the per-field <small class="form-error"> messages are deliberately kept.
+  Rendered by both amendments/new.html.erb and amendments/edit_draft.html.erb.
+  Re-check this file against upstream on every Decidim upgrade.
+%>
+<% amendment_error_messages = form.object.errors.full_messages %>
+<% if amendment_error_messages.any? %>
+  <div class="flash alert" role="alert" aria-atomic="true" data-alert-box>
+    <div class="flash__icon"><%= icon "alert-line" %></div>
+    <div class="flash__message">
+      <p><strong><%= t("socfed.amendments.form_errors_title", default: "Your amendment was not saved. Please fix the following:") %></strong></p>
+      <ul class="list-disc pl-4">
+        <% amendment_error_messages.each do |amendment_error_message| %>
+          <li><%= amendment_error_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>
+
+<%= form.fields_for :emendation_params, form.object.emendation_params do |emendation_form| %>
+  <%= form_required_explanation %>
+
+  <% amendable.attributes.each do |key, value| %>
+    <% key = key.to_sym %>
+    <% if amendable.amendable_fields.include?(key) %>
+
+      <%= amendments_form_field_for(key, emendation_form, original) %>
+
+      <% form.object.errors.full_messages_for(key).each do |message| %>
+        <small class="form-error is-visible"><%= message %></small>
+      <% end %>
+
+    <% end %>
+  <% end %>
+<% end %>

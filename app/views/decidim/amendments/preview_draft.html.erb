@@ -1,0 +1,41 @@
+<%#
+  SocFed override of decidim-core 0.31.5 app/views/decidim/amendments/preview_draft.html.erb
+  (bead memberscharter-43bb4f, doc-dyd). Diff from upstream: (1) the stale-base notice
+  partial under the preview; (2) an html id on the publish button_to form so the notice's
+  checkbox submits with it. Everything else is stock. Re-check on every upgrade.
+%>
+<%= render layout: "layouts/decidim/shared/layout_center" do %>
+
+  <%= render partial: "wizard_header" %>
+
+  <div class="space-y-8 my-10">
+    <h2 class="h3 text-secondary"><%= present(emendation).title(html_escape: true) %></h2>
+
+    <%= cell "decidim/coauthorships", emendation %>
+
+    <div class="editor-content">
+      <%= render_emendation_body(emendation) %>
+    </div>
+
+    <%= cell "decidim/tags", emendation %>
+  </div>
+
+  <%= render partial: "socfed_stale_base_notice",
+             locals: { staleness: Socfed::AmendmentStaleness.evaluate(amendment), kind: "publish",
+                       form_id: "socfed-publish-draft", field_name: "socfed_confirmed_digest" } %>
+
+  <div class="form__wrapper-block flex-col-reverse md:flex-row justify-between">
+    <%= link_to wizard_aside_back_url(amendable), class: "button button__sm md:button__lg button__text-secondary" do %>
+      <%= icon "arrow-left-line" %>
+      <%= t("back", scope: "decidim.wizard_step_form.wizard_aside") %>
+    <% end %>
+    <%= link_to edit_draft_amend_path(amendment), class: "button button__sm md:button__lg button__transparent-secondary" do %>
+      <span><%= t("modify", scope: "decidim.amendments.preview_draft") %></span>
+    <% end %>
+    <%= button_to publish_draft_amend_path(amendment), method: :post, form: { id: "socfed-publish-draft" }, class: "button button__sm md:button__lg button__secondary" do %>
+      <span><%= t("publish", scope: "decidim.amendments.preview_draft") %></span>
+      <%= icon "arrow-right-line" %>
+    <% end %>
+  </div>
+
+<% end %>

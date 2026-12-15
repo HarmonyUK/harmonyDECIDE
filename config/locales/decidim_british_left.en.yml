@@ -1,0 +1,411 @@
+---
+en:
+  decidim:
+    forms:
+      errors:
+        impersonate_user:
+          reason: You need to provide a reason when managing a non-managed supporter.
+    admin:
+      models:
+        assembly_member:
+          positions:
+            president: Chair
+            vice_president: Co-chair
+    conferences:
+      conferences:
+        show:
+          are_you_new?: New supporter?
+      show:
+        related_participatory_processes: Related conference cycles
+    amendments:
+      promoted:
+        error: There was a problem publishing the amendment as a new motion.
+        success: The amendment has been successfully published as a new motion.
+    authorization_handlers:
+      errors:
+        duplicate_authorization: A supporter is already authorized with the same data.
+          An administrator will contact you to verify your details.
+    components:
+      component_order_selector:
+        order:
+          proposal: Motion
+      meetings:
+        settings:
+          global:
+            creation_enabled_for_participants: Supporters can create meetings
+          step:
+            creation_enabled_for_participants: Meeting creation by supporters enabled
+      proposals:
+        actions:
+          create: Create a motion
+        name: Motions
+        settings:
+          global:
+            attachments_allowed_help: By enabling this option, motions will default
+              to grid mode, and the first image will appear on the card.
+            collaborative_drafts_enabled_help: The Collaborative Drafts feature will
+              be removed in Decidim v0.32. Organizations using it can switch to the
+              new motion co-authorship feature.
+            default_sort_order: Default motion sorting
+            default_sort_order_help: Automatic means that if the votes are enabled,
+              the motions will be shown sorted by random, and if the votes are blocked,
+              then they will be sorted by the most voted.
+            edit_time: Motions can be edited by authors before this much time passes
+            new_proposal_body_template: New motion body template
+            new_proposal_body_template_help: You can define prefilled text that the
+              new Motions will have
+            new_proposal_help_text: New motion help text
+            official_proposals_enabled: Official motions enabled
+            participatory_texts_enabled_readonly: Cannot interact with this setting
+              if there are existing motions. Please, create a new `Motions component`
+              if you want to enable this feature or discard all imported motions in
+              the `Participatory Texts` menu if you want to disable it.
+            proposal_answering_enabled: Motion answering enabled
+            proposal_edit_time: Motion editing
+            proposal_edit_time_choices:
+              infinite: Allow editing motions for an infinite amount of time
+              limited: Allow editing of motions within a specific timeframe
+            proposal_length: Maximum motion body length
+            proposal_limit: Motion limit per supporter
+            proposal_wizard_step_1_help_text: Motion wizard "Create" step help text
+            proposal_wizard_step_2_help_text: Motion wizard "Publish" step help text
+            resources_permissions_enabled: Actions permissions can be set for each
+              motion
+            threshold_per_proposal: Threshold per motion
+            vote_limit: Vote limit per supporter
+          step:
+            amendment_creation_enabled_help: Supporter can amend motions.
+            amendment_promotion_enabled_help: Emandation authors will be able to promote
+              to Motion the rejected emendation.
+            amendment_reaction_enabled_help: Motion's authors will be able to accept
+              or reject Supporter's emendations.
+            amendments_visibility_help: If the option "Amendments are visible only
+              to their authors" is selected, supporter must be logged in to see the
+              amendments made.
+            answers_with_costs: Enable costs on motion answers
+            creation_enabled: Supporters can create motions
+            creation_enabled_readonly: This setting is disabled when you activate
+              the Participatory Texts functionality. To upload motions as participatory
+              text click on the Participatory Texts button and follow the instructions.
+            default_sort_order: Default motion sorting
+            default_sort_order_help: Automatic means that if the votes are enabled,
+              the motions will be shown sorted by random, and if the votes are blocked,
+              then they will be sorted by the most voted.
+            proposal_answering_enabled: Motion answering enabled
+            publish_answers_immediately: Publish motion answers immediately
+      debates:
+        name: Discussions
+    filters:
+      linked_classes:
+        proposal: Motions
+    managed_users:
+      expired_session: The current administration session of a supporter has expired.
+    messaging:
+      conversations:
+        add_conversation_users:
+          participant_with_disabled_message_reception: This supporter does not want
+            to receive private messages.
+          participants:
+            title: Supporters
+        show:
+          not_allowed: This supporter does not accept direct messages.
+    notifications_settings:
+      show:
+        assigned_to_proposal: I want to receive an email when someone assigns me a
+          motion to evaluate
+        own_activity: My own activity, like when someone comments in my motion or
+          mentions me
+    pages:
+      home:
+        extended:
+          proposals: Motions
+          proposals_explanation: Make motions, support existing ones and promote the
+            changes you want to see.
+    profile:
+      deleted: Deleted supporter
+    profiles:
+      default_officialization_text_for_users: This supporter is publicly verified,
+        his/her name or role has been verified to correspond with his/her real name
+        and role.
+      show:
+        officialized: Official supporter
+    resource_autocomplete:
+      help: Type to search motions
+    shared:
+      flag_user_modal:
+        block: Block this supporter
+        description: What is inappropriate about this supporter?
+        title: Report inappropriate supporter
+    statistics:
+      participants_count: Supporters
+      participants_count_tooltip: The number of unique users who have interacted in
+        this space by submitting motions, attending meetings, voting, or joining discussions.
+      users_count: Supporters
+      processes_count_tooltip: The number of conference cycles that are publicly available.
+      participatory_space_proposals_count: Motions
+      proposals_accepted: Accepted Motions
+      proposals_count: Motions
+      proposals_count_tooltip: The total number of submitted motions and votes cast
+        on them.
+      debates_count: Discussions
+    user_activity:
+      index:
+        no_activities_warning: This supporter does not have any activity yet.
+    user_contact_disabled: This supporter does not accept direct messages.
+    elections:
+      censuses:
+        internal_users:
+          are_you_new?: New supporter?
+          label: Registered supporters (dynamic)
+        token_csv:
+          label: Unregistered supporters with tokens (fixed)
+    meetings:
+      actions:
+        invalid_destroy:
+          proposals_count:
+            one: 'The meeting cannot be destroyed because it has %{count} motion associated
+              to it:'
+            other: 'The meeting cannot be destroyed because it has %{count} motions
+              associated to it:'
+      iframe_access_level:
+        registered: Registered supporters to this meeting
+        signed_in: Only signed-in supporters
+      meetings:
+        filters:
+          origin_values:
+            participants: Supporters
+        form:
+          online_meeting_url_help: 'Link: allow supporters to connect directly to
+            your meeting'
+          registration_url_help: 'Link: allow supporters to go on the external service
+            you are using for registrations'
+      public_participants_list:
+        attending_participants: Supporters
+    resource_links:
+      proposals_from_meeting:
+        meeting_proposal: 'Related motions:'
+      copied_from_component:
+        proposal_proposal: Related motions
+      included_proposals:
+        proposal_project: 'Motion appearing in these projects:'
+        proposal_result: 'Motion appearing in these results:'
+    help:
+      participatory_spaces:
+        participatory_processes:
+          title: What is a conference cycle?
+    participatory_process_groups:
+      content_blocks:
+        participatory_processes:
+          active: Active conference cycles
+          name: Conference cycles
+      show:
+        title: Conference cycle groups
+    participatory_processes:
+      content_blocks:
+        democratic_quality_stats:
+          automatic_metrics:
+            indicators:
+              influence_tooltip: This indicator measures the level of citizen influence
+                on the accepted motions and the outcomes of the process.
+              traceability_tooltip: This indicator measures the transparency and traceability
+                of the conference cycle. It reflects how easily supporters can follow
+                the evolution of motions and verify institutional actions through
+                published records.
+              transparency_tooltip: This indicator measures the level of responsiveness
+                of the organization to supporter input. It reflects their engagement
+                through official responses and implemented decisions.
+          global_score:
+            description_html: Below is a set of indicators used to assess the democratic
+              quality of this conference cycle. For more details on how they are calculated,
+              see the <a href="%{info_url}">information page on democratic quality
+              indicators</a>.
+          qualitative_metrics:
+            indicators:
+              citizen_influence_tooltip: Measures the level of supporter impact on
+                decision-making.
+      index:
+        title: Conference cycles
+    participatory_spaces:
+      highlighted_proposals:
+        see_all: See all motions
+    proposals:
+      actions:
+        answer_proposal: Answer motion
+        edit_proposal: Edit motion
+        import: Import motions from another component
+        new: New motion
+        show: Show motion
+      application_helper:
+        filter_origin_values:
+          participants: Supporters
+        filter_type_values:
+          proposals: Motions
+      collaborative_drafts:
+        collaborative_draft:
+          publish:
+            irreversible_action_modal:
+              body: After publishing the draft as a motion, it will not be editable
+                anymore. The motion will not accept new authors or contributions.
+              ok: Publish as a Motion
+            success: Collaborative draft published successfully as a motion.
+        show:
+          final_proposal: Final motion
+          final_proposal_help_text: This draft is finished. Check out the final motion
+          published_proposal: Published motion
+      content_blocks:
+        highlighted_proposals:
+          name: Motions
+      create:
+        error: There was a problem saving the motion.
+        success: Motion successfully created. Saved as a Draft.
+      creation:
+        imported_text: It became this motion
+        merged_text: They became this motion
+        splitted_text: It became this motion
+        text: This motion was created
+      destroy_draft:
+        success: Motion draft was successfully deleted.
+      exit_modal:
+        message: You have to give %{number} more votes between different motions for
+          your votes to be taken into account.
+      models:
+        proposal:
+          fields:
+            official_proposal: Official motion
+      new:
+        limit_reached: You cannot create new motions since you have exceeded the limit.
+      proposal_votes:
+        create:
+          error: There was a problem voting the motion.
+      proposals:
+        edit:
+          title: Edit motion
+        edit_draft:
+          discard_confirmation: Are you sure you want to discard this motion draft?
+          title: Edit motion draft
+        filters:
+          my_proposals: My motions
+        index:
+          click_here: See all motions
+          count:
+            one: "%{count} motion"
+            other: "%{count} motions"
+          new_proposal: New motion
+          see_all: See all motions
+          see_all_withdrawn: See all withdrawn motions
+          text_banner: You are viewing the list of motions withdrawn by their authors.
+            %{go_back_link}.
+        new:
+          title: Create new motion
+        orders:
+          label: 'Order motions by:'
+        preview:
+          announcement_body: Your motion has been saved as a draft. It needs to be
+            published for it to appear on the site.
+          announcement_title: Your motion has not yet been published
+          modify: Modify the motion
+          proposal_edit_before_minutes:
+            one: You will be able to edit this motion during the first minute after
+              the motion is published. Once this time window passes, you will not
+              be able to edit the motion.
+            other: You will be able to edit this motion during the first %{count}
+              minutes after the motion is published. Once this time window passes,
+              you will not be able to edit the motion.
+          title: Publish your motion
+        proposals:
+          empty: There are no motions yet.
+          empty_filters: There are no motions with this criteria.
+        show:
+          link_to_collaborative_draft_help_text: This motion is the result of a collaborative
+            draft. Review the history
+          link_to_promoted_emendation_help_text: This motion is a promoted emendation
+          link_to_proposal_from_emendation_text: See the Motion
+          proposal_accepted_reason: 'This motion has been accepted because:'
+          proposal_in_evaluation_reason: This motion is being evaluated
+          proposal_rejected_reason: 'This motion has been rejected because:'
+          withdraw_btn_hint: You can withdraw your motion if you change your mind,
+            as long as you have not received any vote. The motion is not deleted,
+            it will appear in the list of withdrawn motions.
+          withdraw_confirmation_html: Are you sure you want to withdraw this motion?<br><br><strong>This
+            action cannot be cancelled!</strong>
+        update:
+          title: Update motion
+        voting_rules:
+          already_vote:
+            description: Remember that you still have to give %{number} supports between
+              different motions so that your supports are taken into account.
+            see_other_proposals: See other motions
+          can_accumulate_votes_beyond_threshold:
+            description: Each motion can accumulate more than %{limit} votes
+          minimum_votes_per_user:
+            description: You have to distribute a minimum of %{votes} supports among
+              different motions so that your supports are taken into account.
+          proposal_limit:
+            description: You can create up to %{limit} motions.
+          threshold_per_proposal:
+            description: In order to be validated motions need to reach %{limit} votes.
+          vote_limit:
+            description: You can support up to %{limit} motions.
+        wizard_aside:
+          back_from_step_1: Back to motions
+        wizard_steps:
+          step_1: Create your motion
+          step_2: Publish your motion
+          title: Motion creation steps
+      proposals_picker:
+        choose_proposals: Choose motions
+        no_proposals: No motions match your search criteria or there is not any motions.
+      publish:
+        error: There was a problem publishing the motion.
+        success: Motion successfully published.
+      publish_answers:
+        success: Motions answers successfully published.
+      update:
+        error: There was a problem saving the motion.
+        success: Motion successfully updated.
+      update_draft:
+        success: Motion draft successfully updated.
+      withdraw:
+        errors:
+          has_votes: This motion cannot be withdrawn because it already has votes.
+    devise:
+      omniauth_callbacks:
+        success: You're signed in. Welcome back.
+    debates:
+      last_activity:
+        new_debate: 'New discussion:'
+      debates:
+        new:
+          title: Create a discussion
+        index:
+          new_debate: New discussion
+        count:
+          debates_count:
+            one: "%{count} discussion"
+            other: "%{count} discussions"
+      actions:
+        new: New discussion
+      content_blocks:
+        highlighted_debates:
+          name: Discussions
+  devise:
+    mailer:
+      invitation_instructions:
+        invited_you_as_private_user: "%{invited_by} has invited you as a private supporter
+          of %{application}. You can accept it through the link below."
+        someone_invited_you_as_private_user: Someone has invited you as private supporter
+          of %{application}, you can accept it through the link below.
+      invite_private_user:
+        subject: You have been invited to a private conference cycle on %{organization}
+  layouts:
+    decidim:
+      impersonation_warning:
+        description_html: You are managing the supporter <b>%{user_name}</b>.
+      user_profile:
+        title: Supporter settings
+        authorizations: Authorisations
+  activerecord:
+    models:
+      decidim/debates/debate:
+        one: Discussion
+        other: Discussions

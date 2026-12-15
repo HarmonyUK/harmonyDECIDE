@@ -1,0 +1,33 @@
+<%# socfed: one item in the grouped digest, bead memberscharter-0ee30e. group is a
+    SocfedDigest::Group of SocfedDigest::Item (config/initializers/socfed_digest_grouping.rb).
+    Everything here is escaped by ERB: author names and excerpts are plain
+    Strings and must never be marked html_safe. Only item.intro keeps the
+    stock event HTML, as the stock digest does.
+
+    Size: premailer copies every matching layout and pack rule onto each
+    element, and a table cell collects the most. So entries are plain divs
+    with as few elements, attributes and spaces as possible, and the excerpt
+    inherits the card's type. A digest at both caps must stay under 90 KB
+    (checks_digest.rb D11b); measure again before adding anything here.
+    Classes (for the harness): sfd-group, sfd-title, sfd-counts, sfd-entry,
+    sfd-author, sfd-excerpt, sfd-rest, sfd-intro, sfd-more. -%>
+<% head = group.first %>
+<% counts = [head.space_title.presence,
+             (t("socfed_digest.comments", count: group.comment_count) if group.comment_count.positive?),
+             (t("socfed_digest.other_updates", count: group.other_count) if group.other_count.positive?)].compact %>
+<div class="sfd-group" data-item="<%= group.key.join("#") %>" style="border-top: 2px solid #e0dcd2; padding: 18px 0 4px 0;">
+<h2 style="font-size: 20px; margin: 0 0 4px 0;"><%= link_to decidim_sanitize(head.item_title, strip_tags: true), head.item_url, class: "sfd-title", style: "font-family: 'Archivo', 'Archivo Narrow', 'Arial Narrow', Arial, sans-serif; color: #9e2a18; text-decoration: none; font-weight: 800;" %></h2>
+<div class="sfd-counts" style="margin: 0 0 12px 0; font-size: 14px; color: #6b6862;"><%= safe_join(counts, " · ") %></div>
+<%# The group shows its newest entries, so the hidden ones are earlier: say so before them. -%>
+<% if group.hidden_count.positive? -%>
+<div class="sfd-more" style="margin: 0 0 14px 0; font-size: 15px;"><%= link_to t("socfed_digest.earlier", count: group.hidden_count), head.item_url %></div>
+<% end -%>
+<% group.entries.each do |item| -%>
+<div class="sfd-entry" style="margin: 0 0 14px 0;"><div style="font-size: 14px; color: #6b6862;"><%= item.time_label %><% if item.author_name %> · <b class="sfd-author" style="color: #2a2a2e;"><%= item.author_name %></b><% end %></div>
+<% if item.excerpt -%>
+<div style="border-left: 3px solid #c23520; padding: 0 0 0 12px;"><span class="sfd-excerpt"><%= item.excerpt %></span><% if item.trimmed? %> <%= link_to t("socfed_digest.read_rest"), item.url, class: "sfd-rest" %><% end %></div></div>
+<% else -%>
+<div class="sfd-intro"><%= item.intro %></div></div>
+<% end -%>
+<% end -%>
+</div>

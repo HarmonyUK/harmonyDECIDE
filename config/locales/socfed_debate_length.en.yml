@@ -1,0 +1,22 @@
+# SocFed: the length of a two-sided debate on the participant debate form
+# (memberscharter-dbf5ed). The choice is in
+# app/views/decidim/debates/debates/_form.html.erb; the rules are in
+# config/initializers/socfed_participant_debate_layout.rb.
+# DRAFT WORDING: needs the user's approval before deploy.
+en:
+  socfed:
+    debate_length:
+      label: How long the debate runs
+      help: For two-sided debates. When the time is up, comments and votes stop.
+      help_running: The debate ends on %{end}. You can make it longer, up to 28 days from the start.
+      help_max: The debate ends on %{end}. It can't be made any longer.
+      help_ended: The debate ended on %{end}.
+      choose: Choose a length
+      keep: Keep the current end
+      days:
+        one: "%{count} day"
+        other: "%{count} days"
+      required: Choose how long the debate runs.
+      invalid: Choose one of the lengths in the list.
+      not_longer: Choose a length that ends later than the current end, up to 28 days from the start.
+      locked: The debate has ended, so its length and layout can't be changed.

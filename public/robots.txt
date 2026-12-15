@@ -1,0 +1,9 @@
+# the following adds a rule for all bots to not index any page that contains a profile or search
+User-agent: *
+Disallow: /profiles/
+Disallow: /search
+# /pages/* is served to anonymous visitors because the decidim_awesome forced
+# authorization gate exempts that route (memberscharter-532200). Until the gate
+# covers it, keep the help pages out of search results. This stops honest
+# crawlers only; it does not restrict reading.
+Disallow: /pages/

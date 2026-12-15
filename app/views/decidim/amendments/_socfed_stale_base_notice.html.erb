@@ -1,0 +1,42 @@
+<%#
+  SocFed partial — bead memberscharter-43bb4f, doc-dyd. Rendered by the review and
+  preview_draft overrides; renders nothing unless the amendment's base is stale.
+  locals: staleness (Socfed::AmendmentStaleness::Result), kind ("accept" | "publish"),
+          form_id (the form the checkbox submits with), field_name (its param name)
+  The checkbox sits above the diffs, outside its form, and joins it via the HTML form attribute.
+%>
+<% if staleness.stale? %>
+  <style>
+    .socfed-stale-diff ins { background: #cdebc5; text-decoration: none; box-shadow: inset 0 -2px 0 #3f8a34; }
+    .socfed-stale-diff del { background: #f6c9c9; text-decoration: line-through; }
+  </style>
+  <div class="flash warning" role="alert" aria-atomic="true" data-socfed-stale-base="<%= kind %>">
+    <div class="flash__icon"><%= icon "alert-line" %></div>
+    <div class="flash__message">
+      <p><strong><%= t("socfed.amendments.stale_base.#{kind}.title") %></strong></p>
+      <p><%= t("socfed.amendments.stale_base.#{kind}.explanation") %></p>
+    </div>
+  </div>
+
+  <% if staleness.known? %>
+    <section class="socfed-stale-diff my-6">
+      <h3 class="h5 mb-1"><%= t("socfed.amendments.stale_base.diff_heading") %></h3>
+      <p class="text-sm mb-3"><%= t("socfed.amendments.stale_base.diff_legend") %></p>
+      <% base_title = translated_attribute(staleness.base_title) %>
+      <% current_title = translated_attribute(staleness.current_title) %>
+      <% if base_title != current_title %>
+        <p class="font-semibold"><%= Socfed::InlineHtmlDiff.render(ERB::Util.html_escape(base_title), ERB::Util.html_escape(current_title)) %></p>
+      <% end %>
+      <div class="editor-content"><%= Socfed::InlineHtmlDiff.render(translated_attribute(staleness.base_body), translated_attribute(staleness.current_body)) %></div>
+    </section>
+  <% else %>
+    <p class="my-6"><%= t("socfed.amendments.stale_base.unknown_base") %></p>
+  <% end %>
+
+  <% if staleness.current_digest.present? %>
+    <label class="flex gap-2 items-start my-6">
+      <input type="checkbox" name="<%= field_name %>" value="<%= staleness.current_digest %>" form="<%= form_id %>" required>
+      <span><%= t("socfed.amendments.stale_base.#{kind}.confirm") %></span>
+    </label>
+  <% end %>
+<% end %>

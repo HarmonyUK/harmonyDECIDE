@@ -1,0 +1,42 @@
+<%#
+  Override of decidim-comments 0.32.3 app/views/decidim/comments/comments/update.js.erb,
+  ported from SocFed's 0.31.5 override (memberscharter-1df43e).
+
+  A two-sided debate draws each comment twice, desktop columns and phone
+  list, and both copies have the id comment_N. Stock replaces only the first
+  copy and removes one edit dialog, so a phone reader saw the old text.
+
+  Changes from stock: every copy of comment_N is replaced; a copy in the phone
+  list gets the SocfedTwoColumnSides.phone_copy HTML (its own ids, as the
+  two_columns_comments/show.erb override draws it); every edit dialog of the
+  comment is removed; and after the stock comments:loaded event, which sets up
+  only the first copy, ajax:loaded sets up each other copy.
+%>
+<%
+  socfed_html = render(partial: "edited_comment", locals: { comment: @comment }).strip
+  socfed_two_columns = @comment.root_commentable.try(:two_columns_layout?) == true
+%>
+document.addEventListener("turbo:load", () => {
+  var commentHtml = '<%== j(socfed_html) %>';
+  var socfedPhoneHtml = <%== socfed_two_columns ? "'#{j(SocfedTwoColumnSides.phone_copy(socfed_html))}'" : "null" %>;
+  var commentId = <%= @comment.id.to_json %>;
+
+  ["editCommentModal" + commentId, "editCommentModal" + commentId + <%== SocfedTwoColumnSides::PHONE_SUFFIX.to_json %>].forEach(function (id) {
+    document.querySelectorAll('[id="' + id + '"]').forEach(function (el) { el.remove(); });
+  });
+
+  document.querySelectorAll('[id="comment_' + commentId + '"]').forEach(function (el) {
+    var phone = socfedPhoneHtml !== null && el.closest("#mobileContainer");
+    $(el).replaceWith(phone ? socfedPhoneHtml : commentHtml);
+  });
+
+  Rails.fire(document, "comments:loaded", {
+    commentsIds: [commentId]
+  });
+
+  Array.from(document.querySelectorAll('[id="comment_' + commentId + '"]')).slice(1).forEach(function (el) {
+    Rails.fire(document, "ajax:loaded", el);
+  });
+});
+
+document.dispatchEvent(new CustomEvent("turbo:load"));

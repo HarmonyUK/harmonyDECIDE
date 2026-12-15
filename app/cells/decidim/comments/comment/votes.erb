@@ -1,0 +1,51 @@
+<%#
+  SocFed override of decidim-comments 0.31.5
+  app/cells/decidim/comments/comment/votes.erb
+  (stock sha256 8e9479d2dab4eb916d451743a5ffb72b67a33a2c9d80c4e1f3045f6de34fd66e).
+  Bead memberscharter-f37bb6. Re-verify on every Decidim upgrade.
+
+  Change from stock: once votes are over on the debate
+  (SocfedDebateEnd.votes_closed?, config/initializers/socfed_debate_end.rb),
+  the like and dislike counts are drawn as text, not buttons. The rest is
+  stock.
+%>
+<% if socfed_votes_closed? %>
+<div class="comment__votes" data-socfed-votes-closed>
+  <span class="inline-flex items-center gap-1 px-2 text-secondary comment__votes--up">
+    <%= icon "thumb-up-line", class: "fill-secondary" %>
+    <span aria-hidden="true"><%= up_votes_count %></span>
+    <span class="sr-only"><%= t("socfed.debate_end.votes.up", count: up_votes_count) %></span>
+  </span>
+  <span class="inline-flex items-center gap-1 px-2 text-secondary">
+    <%= icon "thumb-down-line", class: "fill-secondary" %>
+    <span aria-hidden="true"><%= down_votes_count %></span>
+    <span class="sr-only"><%= t("socfed.debate_end.votes.down", count: down_votes_count) %></span>
+  </span>
+</div>
+<% else %>
+<div class="comment__votes">
+  <% if user_signed_in? %>
+    <%= vote_button_to decidim_comments.comment_votes_path(model, weight: 1), remote: true, disabled: voted_down?, class: votes_up_classes, title: t("decidim.components.up_vote_button.text"), "aria-label": t("decidim.components.up_vote_button.label", count: up_votes_count) do %>
+      <%= icon "thumb-up-line" %>
+      <%= icon "thumb-up-fill" %>
+      <span><%= up_votes_count %></span>
+    <% end %>
+    <%= vote_button_to decidim_comments.comment_votes_path(model, weight: -1), remote: true, disabled: voted_up?, class: votes_down_classes, title: t("decidim.components.down_vote_button.text"), "aria-label": t("decidim.components.down_vote_button.label", count: down_votes_count) do %>
+      <%= icon "thumb-down-line" %>
+      <%= icon "thumb-down-fill" %>
+      <span><%= down_votes_count %></span>
+    <% end %>
+  <% else %>
+    <button class="<%= votes_up_classes %> " title="<%= t("decidim.components.up_vote_button.text") %>" data-dialog-open="loginModal" aria-label="<%= t("decidim.components.up_vote_button.label", count: up_votes_count) %>">
+      <%= icon "thumb-up-line", class: "fill-secondary" %>
+      <%= icon "thumb-up-fill", class: "fill-secondary" %>
+      <span><%= up_votes_count %></span>
+    </button>
+    <button class="<%= votes_down_classes %> " title="<%= t("decidim.components.down_vote_button.text") %>" data-dialog-open="loginModal" aria-label="<%= t("decidim.components.down_vote_button.label", count: down_votes_count) %>">
+      <%= icon "thumb-down-line", class: "fill-secondary" %>
+      <%= icon "thumb-down-fill", class: "fill-secondary" %>
+      <span><%= down_votes_count %></span>
+    </button>
+  <% end %>
+</div>
+<% end %>

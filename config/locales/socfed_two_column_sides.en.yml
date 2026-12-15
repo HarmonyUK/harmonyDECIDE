@@ -1,0 +1,7 @@
+# SocFed: the phone side switch on two-column debates (memberscharter-6fc18d).
+# The switch is in app/cells/decidim/comments/two_columns_comments/show.erb.
+en:
+  socfed:
+    two_column_sides:
+      both: Both sides
+      switch_label: Show comments from

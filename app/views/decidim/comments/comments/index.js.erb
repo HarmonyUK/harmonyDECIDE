@@ -1,0 +1,94 @@
+<%#
+  Override of decidim-comments 0.32.3 app/views/decidim/comments/comments/index.js.erb,
+  for two-sided debates (ported from SocFed's 0.31.5 overrides, memberscharter-6fc18d
+  and memberscharter-1df43e).
+
+  The comments component fetches this once after the page loads. Stock then
+  empties the phone list and refills it with plain copies of the first page.
+  On a two-sided debate the phone list drawn by two_columns_comments/show.erb
+  already holds that page, with the lifted top comments first and its own ids
+  (SocfedTwoColumnSides.phone_copy). So for a top-level fetch on a two-sided
+  debate this template keeps the list, and only does the rest: hide the
+  loading notice, fire comments:loaded, and update the count.
+%>
+<% socfed_keep_list = alignment.blank? && !commentable.is_a?(Decidim::Comments::Comment) && commentable.try(:two_columns_layout?) == true %>
+(function() {
+  <% root_resource = commentable.is_a?(Decidim::Comments::Comment) ? commentable.root_commentable : commentable %>
+
+  var commentsContainer = document.getElementById(<%== "comments-for-#{root_resource.commentable_type.demodulize}-#{root_resource.id}".to_json %>);
+  var $comments = $(commentsContainer);
+  var component = $comments.data("comments");
+
+  // Find target container: desktop column, mobile container, or standard single-column
+  <% if alignment.present? %>
+    var targetContainer = commentsContainer.querySelector(<%== ".comments-section__#{alignment == 1 ? "in-favor" : "against"}".to_json %>);
+  <% else %>
+    var targetContainer = commentsContainer.querySelector("#mobileContainer") || commentsContainer.querySelector(".comment-threads");
+  <% end %>
+
+  var loadingElement = commentsContainer.querySelector(".loading-comments");
+  var commentsElement = commentsContainer.querySelector(".comments");
+  if (loadingElement) { loadingElement.classList.add("hidden"); }
+  if (commentsElement) { commentsElement.classList.remove("hidden"); }
+
+  <% unless alignment.present? || socfed_keep_list %>
+    if (targetContainer) {
+      targetContainer.querySelectorAll(".comment-thread").forEach(function(el) { el.remove(); });
+      var existingLoadMore = targetContainer.querySelector("[data-load-more-comments-wrapper]");
+      if (existingLoadMore) { existingLoadMore.remove(); }
+    }
+  <% end %>
+
+  // Insert comments
+  var commentsIds = [];
+  <% (socfed_keep_list ? [] : @comments).each do |comment| %>
+    (function() {
+      var commentId = <%= comment.id.to_json %>;
+      var commentHtml = '<%== j(render comment).strip %>';
+      var inReplyTo = <%== (reply?(comment) ? comment.commentable.id : nil).to_json %>;
+
+      commentsIds.push(commentId);
+      if (targetContainer && !targetContainer.querySelector("#comment_" + commentId)) {
+        if (inReplyTo) {
+          component.addReply(inReplyTo, commentHtml);
+        } else {
+          component.addThread(commentHtml, <%= alignment.presence || "null" %>);
+        }
+      }
+    })();
+  <% end %>
+
+  <% if socfed_keep_list %>
+  if (targetContainer) {
+    targetContainer.querySelectorAll(":scope > .comment-thread").forEach(function(thread) {
+      var first = thread.querySelector("[id^='comment_']");
+      var m = first && first.id.match(/^comment_(\d+)$/);
+      if (m) { commentsIds.push(parseInt(m[1], 10)); }
+    });
+  }
+  <% end %>
+  if (commentsIds.length) {
+    component.lastCommentId = <%= @comments.last&.id || 0 %>;
+    Rails.fire(document, "comments:loaded", { commentsIds: commentsIds });
+  }
+
+  // Update comments count
+  var countElement = commentsContainer.querySelector(".comments-count");
+  if (countElement) {
+    countElement.textContent = <%== t("decidim.components.comments.title", count: @comments_count).to_json %>;
+  }
+
+  // Handle load more button
+  <% if socfed_keep_list %>
+  <% elsif @has_more_comments %>
+  if (targetContainer && !targetContainer.querySelector("[data-load-more-comments-wrapper]")) {
+    var loadMoreHtml = '<%== j(render partial: "decidim/comments/comments/load_more_comments", locals: { commentable:, order:, offset: @comments.size, alignment: alignment.presence }).strip %>';
+    targetContainer.insertAdjacentHTML("beforeend", loadMoreHtml);
+  }
+  <% else %>
+  if (targetContainer) {
+    var loadMoreToRemove = targetContainer.querySelector("[data-load-more-comments-wrapper]");
+    if (loadMoreToRemove) { loadMoreToRemove.remove(); }
+  }
+  <% end %>
+}());

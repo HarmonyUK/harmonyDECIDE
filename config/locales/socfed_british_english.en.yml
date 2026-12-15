@@ -1,0 +1,15 @@
+# SocFed: British English for stock decidim-comments and decidim-debates 0.31.5
+# strings (memberscharter-666893). Only the spelling changes.
+en:
+  decidim:
+    components:
+      comment:
+        alignment:
+          in_favor: In favour
+      comments:
+        in_favor: In favour
+    debates:
+      admin:
+        debates:
+          form:
+            two_columns: 'Two columns: Comments are displayed under "In favour" and "Against" columns and cannot have replies.'

@@ -1,0 +1,127 @@
+# socfed_notification_emails.en.yml -- bead memberscharter-b25760 (epic
+# 22a2ea, design doc-jax, plan doc-fhm). Plain British English for the
+# notification emails people get most often (30-day volumes, 10 Oct 2026).
+# DRAFTS until the project lead approves the old -> new table in the bead notes.
+#
+# Rules for editing this file:
+#   * Keep every %{interpolation} the stock string uses (except the unsafe
+#     titles below), and use no others than the event already passes (the
+#     stock strings for the same event, plus resource_title, resource_url,
+#     participatory_space_title). An unknown %{name} raises
+#     I18n::MissingInterpolationArgument in the mailer.
+#   * Only email_subject, email_intro and email_outro are changed here. The
+#     on-site notification_title strings are stock.
+#   * "Stop following" is the real label of Decidim's follow button
+#     (decidim.follows.destroy.button), checked in the container 10 Oct 2026.
+#   * Proposals are "motions" and debates are "discussions" on harmonyDECIDE
+#     (decidim_british_left.en.yml).
+#   * socfed_membership.request_granted is OUR engine's string. Edit it in
+#     decidim_socfed_membership/config/locales/en.yml, not here: this
+#     app-level file loads after the engine and would win.
+#   * resources.soft_deleted has no email strings in stock 0.31.5, so those
+#     emails said "Translation missing". This file adds them. They leave out
+#     %{resource_type}: it is the model name, so a proposal would show as
+#     "Proposal", not "Motion".
+#   * NEVER put soft_deleted's %{resource_title}, or the amendments'
+#     %{amendable_title}, in an email_intro or email_outro. In 0.31.5 those
+#     two events pass the title through translated_attribute with NO
+#     sanitising (every other event sanitises it), and the intro and outro
+#     are printed as HTML (html_safe). A title with markup would reach the
+#     email as live markup. The subject is a plain-text mail header, so the
+#     title is fine there. The link under the intro already shows the title,
+#     with tags stripped. W7 in checks_wording.rb tests this with a hostile
+#     title. W3 allows the amendments' intros and outros, and only those, to
+#     drop a stock interpolation (stock soft_deleted had no email strings).
+#
+# Checked by verify_decidim_emails.d/checks_wording.rb (W0-W7).
+en:
+  decidim:
+    events:
+      comments:
+        comment_created:
+          email_subject: New comment from %{author_name} on "%{resource_title}"
+          email_intro: There is a new comment on %{resource_title}.
+          email_outro: You got this email because you follow "%{resource_title}". To stop, open it on harmonyDECIDE and select "Stop following".
+        comment_by_followed_user:
+          email_subject: New comment from %{author_name} on "%{resource_title}"
+          email_intro: "%{author_name}, who you follow, commented on %{resource_title}."
+          email_outro: You got this email because you follow %{author_name}. To stop, open their profile on harmonyDECIDE and select "Stop following".
+        reply_created:
+          email_subject: '%{author_name} replied to your comment on "%{resource_title}"'
+          email_intro: "%{author_name} replied to your comment on %{resource_title}."
+          email_outro: You got this email because someone replied to your comment.
+        user_mentioned:
+          email_subject: You were mentioned in "%{resource_title}"
+          email_intro: Someone mentioned you in a comment on %{resource_title}.
+          email_outro: You got this email because someone mentioned you in a comment on "%{resource_title}".
+        comment_upvoted:
+          email_subject: Someone agreed with your comment on "%{resource_title}"
+          email_intro: "Someone agreed with your comment on %{resource_title}. Agree votes: %{upvotes}. Disagree votes: %{downvotes}."
+          email_outro: You got this email because you wrote this comment.
+      amendments:
+        amendment_created:
+          affected_user:
+            email_subject: New amendment to "%{amendable_title}"
+            email_intro: There is a new amendment to your motion.
+            email_outro: You got this email because you are one of the motion's authors.
+          follower:
+            email_subject: New amendment to "%{amendable_title}"
+            email_intro: There is a new amendment to a motion you follow.
+            email_outro: You got this email because you follow this motion. To stop, open it on harmonyDECIDE and select "Stop following".
+        amendment_accepted:
+          affected_user:
+            email_subject: Amendment from %{emendation_author_nickname} accepted on "%{amendable_title}"
+            email_intro: An amendment you wrote, or an amendment to your motion, was accepted.
+            email_outro: You got this email because you wrote the motion or the amendment.
+          follower:
+            email_subject: Amendment from %{emendation_author_nickname} accepted on "%{amendable_title}"
+            email_intro: An amendment that you follow, or that changes a motion you follow, was accepted.
+            email_outro: You got this email because you follow the motion or the amendment. To stop, open it on harmonyDECIDE and select "Stop following".
+      resource_liked:
+        email_subject: '%{liker_nickname} liked "%{resource_title}"'
+        email_intro: "%{liker_name} (%{liker_nickname}), who you follow, liked %{resource_title}."
+        email_outro: You got this email because you follow %{liker_nickname}. To stop, open their profile on harmonyDECIDE and select "Stop following".
+      proposals:
+        proposal_state_changed:
+          affected_user:
+            email_subject: 'Update on your motion "%{resource_title}": %{state}'
+            email_intro: Your motion %{resource_title} now has the status "%{state}". Open it to read the answer.
+            email_outro: You got this email because you are an author of "%{resource_title}".
+          follower:
+            email_subject: 'Update on "%{resource_title}": %{state}'
+            email_intro: The motion %{resource_title} now has the status "%{state}". Open it to read the answer.
+            email_outro: You got this email because you follow "%{resource_title}". To stop, open it on harmonyDECIDE and select "Stop following".
+        proposal_published:
+          email_subject: 'New motion from %{author_nickname}: "%{resource_title}"'
+          email_intro: "%{author_name} (%{author_nickname}), who you follow, published a new motion: %{resource_title}."
+          email_outro: You got this email because you follow %{author_nickname}. To stop, open their profile on harmonyDECIDE and select "Stop following".
+      debates:
+        create_debate_event:
+          space_followers:
+            email_subject: 'New discussion in %{participatory_space_title}: "%{resource_title}"'
+            email_intro: "%{participatory_space_title} has a new discussion: %{resource_title}."
+            email_outro: You got this email because you follow %{participatory_space_title}. To stop, open the space on harmonyDECIDE and select "Stop following".
+          user_followers:
+            email_subject: 'New discussion from %{author_nickname}: "%{resource_title}"'
+            email_intro: "%{author_name} (%{author_nickname}), who you follow, started a new discussion: %{resource_title}."
+            email_outro: You got this email because you follow %{author_nickname}. To stop, open their profile on harmonyDECIDE and select "Stop following".
+      components:
+        component_published:
+          email_subject: 'New in %{participatory_space_title}: %{resource_title}'
+          email_intro: "%{participatory_space_title} has a new section: %{resource_title}."
+          email_outro: You got this email because you follow %{participatory_space_title}. To stop, open the space on harmonyDECIDE and select "Stop following".
+      meetings:
+        meeting_created:
+          email_subject: 'New meeting in %{participatory_space_title}: "%{resource_title}"'
+          email_intro: "%{participatory_space_title} has a new meeting: %{resource_title}."
+          email_outro: You got this email because you follow %{participatory_space_title}. To stop, open the space on harmonyDECIDE and select "Stop following".
+      resources:
+        soft_deleted:
+          email_subject: An admin removed "%{resource_title}"
+          email_intro: An admin removed something you wrote from harmonyDECIDE.
+          email_outro: You got this email because you are one of its authors.
+      assembly:
+        role_assigned:
+          email_subject: You now have the %{role} role in "%{resource_title}"
+          email_intro: You now have the %{role} role in the space %{resource_title}.
+          email_outro: You got this email because an admin gave you the %{role} role in "%{resource_title}".

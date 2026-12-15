@@ -1,0 +1,12 @@
+# SocFed: the comments layout choice on the participant debate form
+# (memberscharter-c9759f). The choice is in
+# app/views/decidim/debates/debates/_form.html.erb.
+en:
+  socfed:
+    participant_debate_layout:
+      legend: How comments are shown
+      help: You can't change this once someone has commented.
+      help_locked: Someone has commented, so this can't be changed.
+      single_column: 'Discussion: the standard forum experience. Open discussion with threaded replies.'
+      two_columns: 'Debate: for & against. Comments must be either "in favour" or "against". No replies to comments, only the debate. Comments on each side show oldest first. When the debate ends, or the author or a moderator closes it, the comment with the most support on each side goes to the top.'
+      locked: You can't change how comments are shown once someone has commented.

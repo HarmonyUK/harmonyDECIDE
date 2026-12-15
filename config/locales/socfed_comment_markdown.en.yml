@@ -1,0 +1,14 @@
+# SocFed: tell people which formatting a comment supports (memberscharter-bc74df).
+# The formatting itself is config/initializers/socfed_comment_markdown.rb.
+# Upstream keys: decidim-comments 0.31.5 config/locales/en.yml.
+en:
+  decidim:
+    components:
+      add_comment_form:
+        form:
+          body:
+            placeholder: "What do you think? You can use **bold**, *italic*, numbered lists (1.), bullet points (-), and quotes (>)."
+      edit_comment_modal_form:
+        form:
+          body:
+            placeholder: "You can use **bold**, *italic*, numbered lists (1.), bullet points (-), and quotes (>)."

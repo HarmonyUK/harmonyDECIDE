@@ -1,0 +1,58 @@
+<%#
+  SocFed override of decidim-comments 0.31.5
+  app/views/decidim/comments/votes/create.js.erb
+  (stock sha256 3b90d8baac3812782daa80be8cdccc4ef4abcfbcac2b24f53a141b7403e39067).
+  Bead memberscharter-1df43e. Re-verify on every Decidim upgrade.
+
+  A two-column debate draws each comment twice, desktop columns and phone
+  list, and both copies have the id comment_N. Stock updated the like count
+  and buttons of the first copy only, so a phone reader saw no change.
+
+  Change from stock: the count and button update runs on every copy of
+  comment_N. The rest is stock.
+%>
+(function() {
+  var commentId = <%= comment.id.to_json %>;
+  var upVotes = <%= comment.up_votes.count.to_json %>;
+  var downVotes = <%= comment.down_votes.count.to_json %>;
+  document.querySelectorAll('[id="comment_' + commentId + '"]').forEach(function (el) {
+    var $comment = $(el);
+    var $votes = $("> [data-comment-footer] > .comment__footer-grid .comment__votes", $comment);
+    var $upVote = $(".js-comment__votes--up", $votes);
+    var $downVote = $(".js-comment__votes--down", $votes);
+
+    $("span", $upVote).text(upVotes);
+    $("span", $downVote).text(downVotes);
+
+    $upVote.removeClass("is-vote-selected is-vote-notselected").removeAttr("disabled");
+    $downVote.removeClass("is-vote-selected is-vote-notselected").removeAttr("disabled");
+
+    setVoteState($upVote, $downVote, <%= comment.up_voted_by?(current_user) %>, <%= comment.down_voted_by?(current_user) %>);
+  });
+
+  function setVoteState($upVote, $downVote, isUpVoted, isDownVoted) {
+    if (isUpVoted) {
+      $upVote.addClass("is-vote-selected").attr("aria-pressed", "true");
+      $downVote.addClass("is-vote-notselected").attr("aria-disabled", "true").attr("tabindex", "-1").removeAttr("disabled").css("cursor", "not-allowed");
+    } else if (isDownVoted) {
+      $upVote.addClass("is-vote-notselected").attr("aria-disabled", "true").attr("tabindex", "-1").removeAttr("disabled").css("cursor", "not-allowed");
+      $downVote.addClass("is-vote-selected").attr("aria-pressed", "true");
+    } else {
+      $upVote.removeClass("is-vote-selected is-vote-notselected cursor-not-allowed").removeAttr("aria-pressed aria-disabled disabled tabindex").css("cursor", "");
+      $downVote.removeClass("is-vote-selected is-vote-notselected cursor-not-allowed").removeAttr("aria-pressed aria-disabled disabled tabindex").css("cursor", "");
+    }
+  }
+
+
+  function handleAriaDisabledClick(e) {
+    const $target = $(e.target).closest('[aria-disabled="true"]');
+    if ($target.length > 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      return false;
+    }
+  }
+
+  $(document).on('click mousedown', '[aria-disabled="true"]', handleAriaDisabledClick);
+}());

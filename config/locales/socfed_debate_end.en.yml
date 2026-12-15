@@ -1,0 +1,26 @@
+# SocFed: what readers see once a two-sided debate has ended
+# (memberscharter-f37bb6). The vote counts are in
+# app/cells/decidim/comments/comment/votes.erb; the rules are in
+# config/initializers/socfed_debate_end.rb.
+# The "debate has ended" notice to followers (memberscharter-68b1ef) is
+# app/events/decidim/debates/socfed_debate_ended_event.rb, sent by
+# socfed_debate_end_notices.rb.
+# DRAFT WORDING: needs the user's approval before deploy.
+en:
+  socfed:
+    debate_end:
+      votes:
+        up:
+          one: 1 like
+          other: "%{count} likes"
+        down:
+          one: 1 dislike
+          other: "%{count} dislikes"
+  decidim:
+    events:
+      debates:
+        socfed_debate_ended:
+          email_subject: The "%{resource_title}" debate has ended
+          email_intro: 'The "%{resource_title}" debate has ended. You can no longer comment on it or like its comments. Read it on its page:'
+          email_outro: You got this email because you follow the "%{resource_title}" debate or its space. You can unfollow them on their pages.
+          notification_title: The <a href="%{resource_path}">%{resource_title}</a> debate has ended.

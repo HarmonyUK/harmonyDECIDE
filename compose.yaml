@@ -1,0 +1,115 @@
+# Harmony's Decidim (epic harmony-ops-f3ad0d, plan doc-njn task 6).
+# Built on SocFed's estate pattern:
+#   - its own PostgreSQL and Redis containers on a private network
+#   - the app published to 127.0.0.1 only; the host nginx ends TLS in front of it
+#   - resource limits on every service
+#   - secrets from env files in SECRETS_DIR, outside the repository (see .env.example and
+#     .env.db.example); SECRETS_DIR points at them
+#   - app and sidekiq log to the journal
+# Run: SECRETS_DIR=<folder> docker compose -p harmony-decidim up -d --build
+name: harmony-decidim
+
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    env_file: ${SECRETS_DIR:?set SECRETS_DIR to the folder holding decidim.env and decidim-db.env}/decidim-db.env
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [harmony_decidim_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512M}
+
+  # Sidekiq queue store. AOF persistence on, so a restart does not drop queued
+  # jobs. The default maxmemory-policy (noeviction) is deliberate: jobs must
+  # never be evicted. Do not point the Rails cache here (see cache-redis).
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    networks: [harmony_decidim_net]
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 128M}
+
+  # Rails fragment cache (REDIS_STORE_URL). A cache wants allkeys-lru and a
+  # memory cap; the queue wants noeviction, so they never share. No persistence.
+  cache-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [harmony_decidim_net]
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 384M}
+
+  app:
+    build: .
+    image: harmony-decidim:latest
+    restart: unless-stopped
+    logging:
+      driver: journald
+      options:
+        tag: "{{.Name}}"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+      cache-redis: {condition: service_started}
+    env_file: ${SECRETS_DIR:?set SECRETS_DIR to the folder holding decidim.env and decidim-db.env}/decidim.env
+    environment:
+      RUN_MIGRATIONS: "1"
+    volumes:
+      - storage:/app/storage
+    ports:
+      - "127.0.0.1:3030:3000"
+    networks: [harmony_decidim_net]
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(curl -s -o /dev/null -w %{http_code} http://localhost:3000/up)\" = 200"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 2G}
+
+  sidekiq:
+    image: harmony-decidim:latest
+    restart: unless-stopped
+    logging:
+      driver: journald
+      options:
+        tag: "{{.Name}}"
+    depends_on:
+      app: {condition: service_healthy}
+      redis: {condition: service_started}
+      cache-redis: {condition: service_started}
+    env_file: ${SECRETS_DIR:?set SECRETS_DIR to the folder holding decidim.env and decidim-db.env}/decidim.env
+    command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    volumes:
+      - storage:/app/storage
+    networks: [harmony_decidim_net]
+    # Sidekiq's :timeout: (config/sidekiq.yml, 60 s) lets a running job finish on
+    # SIGTERM; Docker must wait longer than that before it kills the process.
+    stop_grace_period: 70s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 1G}
+
+volumes:
+  db-data:
+  redis-data:
+  storage:
+
+networks:
+  harmony_decidim_net:
+    driver: bridge

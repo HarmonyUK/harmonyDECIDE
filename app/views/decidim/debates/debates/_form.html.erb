@@ -1,0 +1,99 @@
+<%# SocFed override of decidim-debates 0.31.5
+    app/views/decidim/debates/debates/_form.html.erb
+    (stock sha256 d6572ca6619e7c71644189ab549ee0e3cd9a58a9fda5580cc516487f8b353443).
+    Bead memberscharter-c9759f. Re-verify on every Decidim upgrade.
+
+    Change from stock: in org #6 the form asks how comments are laid out, one
+    list or two sides (config/initializers/socfed_participant_debate_layout.rb).
+    Once the debate has comments the choice is drawn disabled, so it is not
+    sent and the layout stays as it is. "Comments" includes hidden and
+    deleted ones (SocfedParticipantDebateLayout.commented?).
+
+    Bead memberscharter-dbf5ed: a two-sided debate also needs a length (3, 7,
+    14 or 28 days; rules in the same initializer). While it runs, the choice
+    lists only longer lengths; once it has ended, or when no longer length is
+    left, the choice is drawn disabled, so it is not sent. A small script
+    hides the choice while one list is picked; without it the choice shows
+    and is ignored for one list. %>
+<div class="form__wrapper">
+  <%= form.text_field :title %>
+  <%= text_editor_for_debate_description(form) %>
+
+  <% if @form.try(:socfed_layout_choice?) %>
+    <% socfed_debate = @form.debate %>
+    <% socfed_locked = socfed_debate.present? && SocfedParticipantDebateLayout.commented?(socfed_debate) %>
+    <% socfed_layout = (socfed_locked ? nil : @form.comments_layout) || socfed_debate&.comments_layout || "single_column" %>
+    <fieldset class="row column" data-socfed-debate-layout>
+      <legend><%= t("socfed.participant_debate_layout.legend") %></legend>
+      <span class="help-text" id="socfed-debate-layout-help"><%= t(socfed_locked ? "socfed.participant_debate_layout.help_locked" : "socfed.participant_debate_layout.help") %></span>
+      <div>
+        <%# include_hidden: false -- the stock hidden blank input is not disabled
+            with the radios, so a locked form would send "" for the layout. %>
+        <%= form.collection_radio_buttons(:comments_layout,
+                                          [[t("socfed.participant_debate_layout.single_column"), "single_column"],
+                                           [t("socfed.participant_debate_layout.two_columns"), "two_columns"]],
+                                          :last, :first,
+                                          { checked: socfed_layout, include_hidden: false },
+                                          { disabled: socfed_locked, aria: { describedby: "socfed-debate-layout-help" } }) do |builder|
+              builder.label(class: "form__wrapper-checkbox-label") { builder.radio_button + builder.text }
+            end %>
+      </div>
+    </fieldset>
+
+    <% socfed_timed = SocfedParticipantDebateLayout.timed_two_sides?(socfed_debate) %>
+    <% socfed_ended = socfed_debate.present? && socfed_debate.finished? %>
+    <% socfed_lengths = socfed_ended ? [] : SocfedParticipantDebateLayout.longer_lengths(socfed_debate) %>
+    <% socfed_help = if socfed_ended
+                       t("socfed.debate_length.help_ended", end: l(socfed_debate.end_time, format: :decidim_short))
+                     elsif socfed_timed && socfed_lengths.empty?
+                       t("socfed.debate_length.help_max", end: l(socfed_debate.end_time, format: :decidim_short))
+                     elsif socfed_timed
+                       t("socfed.debate_length.help_running", end: l(socfed_debate.end_time, format: :decidim_short))
+                     else
+                       t("socfed.debate_length.help")
+                     end %>
+    <div class="row column" data-socfed-debate-length>
+      <%= form.select :socfed_length_days,
+                      socfed_lengths.map { |days| [t("socfed.debate_length.days", count: days), days.to_s] },
+                      { include_blank: t(socfed_timed ? "socfed.debate_length.keep" : "socfed.debate_length.choose"),
+                        selected: @form.socfed_length_days.to_s,
+                        label: t("socfed.debate_length.label") },
+                      { disabled: socfed_lengths.empty?, aria: { describedby: "socfed-debate-length-help" } } %>
+      <span class="help-text" id="socfed-debate-length-help"><%= socfed_help %></span>
+    </div>
+    <script>
+      (function () {
+        var box = document.querySelector("[data-socfed-debate-length]");
+        var radios = document.querySelectorAll("[data-socfed-debate-layout] input[type=radio]");
+        if (!box || !radios.length) return;
+        function sync() {
+          var two = Array.prototype.some.call(radios, function (r) { return r.checked && r.value === "two_columns"; });
+          box.style.display = two ? "" : "none";
+        }
+        Array.prototype.forEach.call(radios, function (r) { r.addEventListener("change", sync); });
+        sync();
+      })();
+    </script>
+  <% end %>
+
+  <% if @form.taxonomy_filters&.any? %>
+      <% @form.taxonomy_filters.each do |filter| %>
+        <div class="row column">
+          <%= filter_taxonomy_items_select_field form, :taxonomies, filter %>
+        </div>
+      <% end %>
+  <% end %>
+
+  <% if component_settings.attachments_allowed? %>
+    <div class="row column">
+      <%= form.attachment :attachments,
+                          multiple: true,
+                          label: t("decidim.debates.admin.debates.form.add_attachments"),
+                          button_label: t("decidim.debates.admin.debates.form.add_attachments"),
+                          button_edit_label: t("decidim.debates.admin.debates.form.edit_attachments"),
+                          button_class: "button button__lg button__transparent-secondary w-full",
+                          help_i18n_scope: "decidim.forms.file_help.file",
+                          help_text: t("decidim.debates.admin.debates.form.attachment_legend") %>
+    </div>
+  <% end %>
+</div>

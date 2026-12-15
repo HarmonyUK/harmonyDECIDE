@@ -1,0 +1,12 @@
+.git
+.env*
+!.env.example
+log/*
+tmp/*
+storage/*
+!storage/.keep
+node_modules
+public/decidim-packs
+public/packs*
+public/sw.js*
+coverage

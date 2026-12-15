@@ -1,0 +1,117 @@
+<%#
+  Override of decidim-comments 0.32.3, ported from SocFed's 0.31.5 override:
+  app/views/decidim/comments/comments/create.js.erb (stock sha256 aca41b2c...).
+  Bead memberscharter-660ce0. Re-verify on every Decidim upgrade.
+
+  Three additions to stock: the socfed_reply_path block below, the
+  socfedRepliesShown guard in the reply branch, and the socfed_two_columns
+  branch for top-level comments. The rest is stock.
+
+  Stock adds a reply to #comment-<parent>-replies. In single-comment view
+  (?commentId=) that container is missing when the reply is stored under a
+  comment that is not on the page: a reply to a comment at the depth limit
+  is stored under its parent (894955). jQuery then appends to nothing, the
+  reply box is cleared, and the reply is saved but never shown. A refresh
+  keeps the same ?commentId= and still hides it.
+
+  When the container is missing, the browser goes to the single-comment view
+  of the new reply. It is not sent to the parent's single view: that view
+  draws the parent with its replies collapsed behind "N answers"
+  (comment/show.erb data-open="false"), so the new reply would be hidden.
+  The URL is built the way stock CommentCellsHelper#resource_link_path
+  builds notification links.
+
+  memberscharter-6fc18d: on a two-column debate a new top-level comment goes
+  through window.socfedTwoColumnAddThread, defined by the
+  two_columns_comments/show.erb override. On a phone it adds the comment to
+  the phone list with its side marker, so the side switch can filter it, and
+  moves the switch to your side. On desktop it does what stock does. A page
+  loaded before that override was live has no such function, so the fallback
+  is the stock call.
+%>
+<%
+  socfed_reply_path =
+    if reply?(@comment)
+      socfed_root = @comment.root_commentable
+      socfed_params = { commentId: @comment.id, anchor: "comment_#{@comment.id}" }
+      if socfed_root.respond_to?(:polymorphic_resource_path)
+        socfed_root.polymorphic_resource_path(socfed_params)
+      else
+        Decidim::ResourceLocatorPresenter.new(socfed_root).path(socfed_params)
+      end
+    end
+  socfed_two_columns = @comment.root_commentable.try(:two_columns_layout?) == true
+%>
+(function() {
+  var rootCommentableId = <%== "comments-for-#{@comment.root_commentable.commentable_type.demodulize}-#{@comment.root_commentable.id}".to_json %>;
+  var commentHtml = '<%== j(render @comment).strip %>';
+  var inReplyTo = <%== (reply?(@comment) ? @commentable.id : nil).to_json %>;
+  var alignment = <%= @comment.alignment.nil? ? "null" : @comment.alignment %>;
+
+  var $comments = $("#" + rootCommentableId);
+  var component = $comments.data("comments");
+  if (inReplyTo) {
+    var socfedRepliesShown = document.getElementById("comment-" + inReplyTo + "-replies");
+    if (!socfedRepliesShown) {
+      window.location.assign(<%== socfed_reply_path.to_json %>);
+      return;
+    }
+    component.addReply(inReplyTo, commentHtml, true);
+
+    var hideButton = $("#comment_" + <%= root_comment.id %>).find("[data-comment-hide]").first();
+    hideButton.find("[data-show-comment-reply]").first().html('<%= t("decidim.components.comment.show_replies", count: Decidim::Comments::SortedComments.for(root_comment.reload).size) %>');
+
+  } else if (<%= socfed_two_columns.to_json %>) {
+    (window.socfedTwoColumnAddThread || function (c, h, s, o) { c.addThread(h, s, o); })(component, commentHtml, alignment, true);
+  } else {
+    var params = new URLSearchParams({
+      "commentable_gid": component.commentableGid,
+      "root_depth": component.rootDepth,
+      "order": component.order,
+      "reload": 1
+    });
+
+    var csrfToken = document.querySelector('meta[name="csrf-token"]');
+    var headers = {
+      "Accept": "text/javascript",
+      "X-Requested-With": "XMLHttpRequest"
+    };
+    if (csrfToken) { headers["X-CSRF-Token"] = csrfToken.getAttribute("content"); }
+
+    fetch(component.commentsUrl + "?" + params.toString(), {
+      method: "GET",
+      headers: headers,
+      credentials: "same-origin"
+    }).then(function(response) {
+      if (!response.ok) { throw new Error("Network response was not ok"); }
+      return response.text();
+    }).then(function(script) {
+      var scriptElement = document.createElement("script");
+      scriptElement.textContent = script;
+      document.body.appendChild(scriptElement);
+      document.body.removeChild(scriptElement);
+      component._finalizeCommentCreation(null, true);
+    }).catch(function() {
+      var commentsContainer = document.getElementById(rootCommentableId);
+      var loadingElement = commentsContainer.querySelector(".loading-comments");
+      var commentsElement = commentsContainer.querySelector(".comments");
+      if (loadingElement) { loadingElement.classList.add("hidden"); }
+      if (commentsElement) { commentsElement.classList.remove("hidden"); }
+      component._finalizeCommentCreation(null, true);
+    });
+  }
+
+  document.dispatchEvent(new CustomEvent("comments:loaded", {
+    detail: { commentsIds: [<%= @comment.id %>, <%= @comment.commentable.id %>] }
+  }));
+
+  // Update the comments count
+  $(".comments-count", $comments).text(<%== t("decidim.components.comments.title", count: @comments_count).to_json %>);
+
+  var $addCommentCard = $("#add-comment-anchor");
+
+  if ($addCommentCard.hasClass("fullscreen")) {
+    $addCommentCard.addClass("hidden");
+    $addCommentCard.removeClass("fullscreen");
+  }
+}());

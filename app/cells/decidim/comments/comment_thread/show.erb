@@ -1,0 +1,8 @@
+<%# Override of decidim-comments 0.32.3 comment_thread/show.erb. One change from
+    stock: data-socfed-side carries the comment's side (1 in favour, -1 against,
+    0 none), so the phone side switch on two-sided debates
+    (two_columns_comments/show.erb) can filter every thread, however it was
+    added to the page. %>
+<div class="comment-thread" data-socfed-side="<%= model.alignment.to_i %>" role="region" aria-label="<%= t("accessibility_label", scope: "decidim.comments.comment_thread", full_name: model.author&.name, date: l(model.created_at, format: :decidim_short)) %>">
+  <%= cell("decidim/comments/comment", model, root_depth: model.depth, order:, top_comment: options[:top_comment]) %>
+</div>
