@@ -1,16 +1,36 @@
-// Utility classes for manual fixes
-.harmony-fix-bg { background-color: $harmony-neutral-900 !important; }
-.harmony-fix-text { color: $harmony-neutral-100 !important; }
-.harmony-fix-border { border-color: $harmony-neutral-700 !important; }
+// Harmony's motifs as mixins (plan doc-njn task 12): the diamond tile frieze,
+// the twill weave, and the logo's diagonal split as a band edge.
 
-// Force dark theme on specific elements
-.force-dark {
-    background-color: $harmony-neutral-900 !important;
-    color: $harmony-neutral-100 !important;
-    border-color: $harmony-neutral-700 !important;
+@mixin harmony-frieze {
+  height: 22px;
+  background: $harmony-cream url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22' viewBox='0 0 44 22'%3E%3Crect width='44' height='22' fill='%23FAF7F1'/%3E%3Crect width='44' height='2' fill='%23111010'/%3E%3Crect y='20' width='44' height='2' fill='%23111010'/%3E%3Cpolygon points='11,3 19,11 11,19 3,11' fill='%23C71010'/%3E%3Cpolygon points='33,3 41,11 33,19 25,11' fill='%23111010'/%3E%3Cpolygon points='22,6 26,11 22,16 18,11' fill='%23E6B27A'/%3E%3Cpolygon points='0,6 4,11 0,16' fill='%23E6B27A'/%3E%3Cpolygon points='44,6 40,11 44,16' fill='%23E6B27A'/%3E%3C/svg%3E") repeat-x;
+  background-size: 44px 22px;
+}
 
-    *:not(.button):not(.btn) {
-        background-color: inherit !important;
-        color: inherit !important;
+// $wash: opacity of an ink layer over the weave, so text on it stays legible.
+@mixin harmony-twill($wash: 0) {
+  background: linear-gradient(rgba($harmony-ink, $wash), rgba($harmony-ink, $wash)), $harmony-ink url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23111010'/%3E%3Cpath d='M-6 6 L6 -6 M-6 18 L18 -6 M-6 30 L30 -6 M-6 42 L42 -6 M0 48 L48 0 M12 48 L48 12 M24 48 L48 24 M36 48 L48 36' stroke='%23231F1E' stroke-width='2'/%3E%3Cpolygon points='24,4 32,12 24,20 16,12' fill='%23C71010'/%3E%3Cpolygon points='0,28 8,36 0,44 -8,36' fill='%23C71010'/%3E%3Cpolygon points='48,28 56,36 48,44 40,36' fill='%23C71010'/%3E%3Cpolygon points='24,28 30,34 24,40 18,34' fill='%23E6B27A'/%3E%3C/svg%3E");
+  background-size: auto, 48px 48px;
+}
+
+// An ink band whose bottom edge is the logo's red, ochre and cream diagonal.
+// On narrow screens the diagonal is a strip below the text, so text always
+// sits on solid ink.
+@mixin harmony-band {
+  position: relative;
+  color: $harmony-cream;
+  background: linear-gradient(170deg, $harmony-ink 0 70%, $harmony-red 70% 82%, $harmony-ochre 82% 85%, $harmony-cream 85% 100%);
+
+  @media (max-width: 767px) {
+    background: $harmony-ink;
+    padding-bottom: 36px;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 36px;
+      background: linear-gradient(172deg, transparent 0 30%, $harmony-red 30% 66%, $harmony-ochre 66% 76%, $harmony-cream 76% 100%);
     }
+  }
 }

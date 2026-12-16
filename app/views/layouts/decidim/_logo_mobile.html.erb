@@ -1,0 +1,6 @@
+<%# Overrides decidim-core layouts/decidim/_logo_mobile.html.erb (plan doc-njn task 12). -%>
+<% if organization %>
+  <%= render partial: "layouts/decidim/harmony_logo" %>
+<% else %>
+  <%= Decidim.application_name %>
+<% end %>

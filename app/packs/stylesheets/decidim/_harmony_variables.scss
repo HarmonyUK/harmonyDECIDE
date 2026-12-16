@@ -1,56 +1,45 @@
-// ============================================
-// HARMONY UK - DARK THEME VARIABLES
-// ============================================
+// Harmony's theme tokens (plan doc-njn task 12). Palette from the refounding
+// drafts for harmonyuk.org. Contrast on cream: ink 17.8:1, red-text 6.7:1,
+// grey 7.7:1, brown 6.7:1; cream on red 5.6:1. Ochre on cream is 1.8:1, so ochre
+// is for shapes and for text on ink only.
 
-// Brand Colors
-$harmony-primary: #dc0000;
-$harmony-accent: #e0ab76;
-$harmony-bg-dark: #0a0a0a;
-$harmony-bg-darker: #000000;
+$harmony-cream: #faf7f1;
+$harmony-paper: #fff;
+$harmony-ink: #111010;
+$harmony-ink-2: #191716;
+$harmony-red: #c71010;
+$harmony-red-text: #b00e0e;
+$harmony-red-dark: #a30c0c;
+$harmony-ochre: #e6b27a;
+$harmony-ochre-tint: #f3e7d7;
+$harmony-brown: #7d4d15;
+$harmony-grey: #544e49;
+$harmony-on-ink: #ded7cc;
+$harmony-rule: #d9cfc1;
 
-// Neutral Colors
-$harmony-neutral-50: #fafafa;
-$harmony-neutral-100: #f5f5f5;
-$harmony-neutral-200: #e5e5e5;
-$harmony-neutral-300: #d4d4d4;
-$harmony-neutral-400: #a3a3a3;
-$harmony-neutral-500: #737373;
-$harmony-neutral-600: #525252;
-$harmony-neutral-700: #404040;
-$harmony-neutral-800: #262626;
-$harmony-neutral-900: #171717;
+$harmony-head: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+$harmony-body: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
 
-// Semantic Colors
-$harmony-success: #27ae60;
-$harmony-warning: #f39c12;
-$harmony-error: #e74c3c;
-$harmony-info: #3498db;
+@function harmony-rgb($colour) {
+  @return red($colour) green($colour) blue($colour);
+}
 
-// CSS Custom Properties
-:root {
-    // Brand colors
-    --harmony-primary: #{$harmony-primary};
-    --harmony-accent: #{$harmony-accent};
-    --harmony-bg-dark: #{$harmony-bg-dark};
+// Decidim's brand colours. The organisation's own colours (Admin > Appearance)
+// are written as :root variables after this stylesheet; html:root wins on
+// specificity, so the theme owns the palette.
+//   primary: ink. Menu bar, dark bands, badges, white text on it.
+//   secondary: red-text. Links, titles of cards, filled buttons.
+//   tertiary: brown. Used behind white text and as link text, so not ochre.
+html:root {
+  --primary: #{$harmony-ink};
+  --primary-rgb: #{harmony-rgb($harmony-ink)};
+  --secondary: #{$harmony-red-text};
+  --secondary-rgb: #{harmony-rgb($harmony-red-text)};
+  --tertiary: #{$harmony-brown};
+  --tertiary-rgb: #{harmony-rgb($harmony-brown)};
 
-    // Text colors
-    --harmony-text-primary: #{$harmony-neutral-100};
-    --harmony-text-secondary: #{$harmony-neutral-300};
-    --harmony-text-muted: #{$harmony-neutral-500};
-
-    // Background colors
-    --harmony-bg-primary: #{$harmony-bg-dark};
-    --harmony-bg-secondary: #{$harmony-neutral-900};
-    --harmony-bg-tertiary: #{$harmony-neutral-800};
-
-    // Border colors
-    --harmony-border-primary: #{$harmony-neutral-700};
-    --harmony-border-secondary: #{$harmony-neutral-600};
-
-    // Override Decidim's default variables
-    --primary: #{$harmony-primary};
-    --secondary: #{$harmony-neutral-900};
-    --success: #{$harmony-success};
-    --warning: #{$harmony-warning};
-    --alert: #{$harmony-error};
+  --harmony-cream: #{$harmony-cream};
+  --harmony-ink: #{$harmony-ink};
+  --harmony-red: #{$harmony-red};
+  --harmony-ochre: #{$harmony-ochre};
 }

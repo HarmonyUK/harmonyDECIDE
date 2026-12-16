@@ -1,0 +1,11 @@
+<%# Harmony's header mark: the swallow beside the organisation's name, with the
+    site's name below. Used by _logo and _logo_mobile (overrides of decidim-core's
+    partials, plan doc-njn task 12). The image is decorative: the link's text and
+    aria-label name it. -%>
+<%= link_to root_url, class: "harmony-logo", "aria-label": t("front_page_link", scope: "decidim.accessibility") do %>
+  <%= image_pack_tag "media/images/harmony_mark_128.png", alt: "", class: "harmony-logo__mark", width: 44, height: 44 %>
+  <span class="harmony-logo__text">
+    <span class="harmony-logo__name"><%= current_organization_name %></span>
+    <span class="harmony-logo__site" aria-hidden="true">harmonyDECIDE</span>
+  </span>
+<% end %>

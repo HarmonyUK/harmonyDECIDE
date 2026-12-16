@@ -1,13 +1,248 @@
-// ============================================
-// HIDE HOMEPAGE HERO "PARTICIPATE" BUTTON
-// ============================================
+// Harmony's restyle of Decidim 0.32's own markup (plan doc-njn task 12).
+// This file comes last in decidim_application.scss, which Decidim includes after
+// its own styles, so equal specificity is enough.
 
-// Target the exact hero CTA button by ID and class
+// Type
+html,
+body {
+  font-family: $harmony-body;
+}
+
+body {
+  background: $harmony-cream;
+  color: $harmony-ink;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.title-decorator,
+.hero__title,
+.home__section-title {
+  font-family: $harmony-head;
+  letter-spacing: -0.02em;
+}
+
+h1, .h1, .h2, .title-decorator, .hero__title, .home__section-title {
+  font-weight: 800;
+}
+
+h3, h4, h5, h6, .h3, .h4, .h5, .h6 {
+  font-weight: 700;
+}
+
+.decorator::after,
+.home__section-title::after {
+  background: $harmony-red;
+  border-radius: 0;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid $harmony-red;
+  outline-offset: 2px;
+}
+
+// Header: cream bar, then the frieze, then Decidim's menu bar in ink.
+// #main-bar is a fixed-height flex row, so the frieze hangs below it and the
+// margin keeps its room.
+.main-bar__container {
+  background: $harmony-cream;
+  position: relative;
+  margin-bottom: 22px;
+
+  &::after {
+    @include harmony-frieze;
+
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+  }
+}
+
+.main-bar__logo a.harmony-logo {
+  text-decoration: none;
+}
+
+.main-bar__links-desktop__item,
+.main-bar__links-desktop__trigger {
+  color: $harmony-ink;
+  font-weight: 700;
+}
+
+.main-bar__links-desktop__item-account {
+  background: $harmony-ink;
+  color: $harmony-ochre;
+}
+
+.main-bar__search input {
+  border: 2px solid $harmony-ink;
+  border-radius: 0;
+  background: $harmony-paper;
+}
+
+.menu-bar__container {
+  background: $harmony-ink;
+}
+
+// Hero bands: the home page hero and a space's hero, without a background
+// image, become the ink band with the logo's diagonal.
+.hero__container:not([style*="url('http"]),
+[data-process-hero]:not([style*="background-image"]) {
+  @include harmony-band;
+}
+
+.hero__container:not([style*="url('http"]) .hero {
+  height: auto;
+  min-height: 0;
+  align-items: flex-start;
+  padding-top: 56px;
+  padding-bottom: 96px;
+}
+
+.hero__title {
+  text-align: left;
+  color: $harmony-cream;
+}
+
+[data-process-hero]:not([style*="background-image"]) .participatory-space__hero {
+  backdrop-filter: none;
+}
+
+.participatory-space__hero-text {
+  text-align: left;
+  padding-bottom: 88px;
+
+  h1 {
+    color: $harmony-cream;
+  }
+}
+
+.participatory-space__hero-slogan {
+  color: $harmony-on-ink;
+  font-size: 20px;
+}
+
+// A collapsed description fades into the page colour, not white.
+.content-block__description[data-controller="accordion"] [id*="panel"][aria-hidden="true"] {
+  &::before,
+  &::after {
+    background-image: linear-gradient(to bottom, transparent, $harmony-cream);
+  }
+}
+
+// Buttons: square, heading face, ink edge, offset ink shadow on filled ones.
+.button {
+  border-radius: 0;
+  font-family: $harmony-head;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+}
+
+.button__primary,
+.button__secondary,
+.button__tertiary {
+  border: 2px solid $harmony-ink;
+  box-shadow: 4px 4px 0 $harmony-ink;
+
+  &:hover {
+    background: $harmony-red-dark;
+  }
+}
+
+.hero__container .button__secondary,
+[data-process-hero] .button__secondary {
+  border-color: $harmony-cream;
+  box-shadow: 4px 4px 0 $harmony-ochre;
+}
+
+[class*="button__transparent-"] {
+  border-width: 2px;
+}
+
+// Space cards: placards with an offset ink shadow.
+.card__grid,
+.card__list,
+.card__highlight {
+  background: $harmony-paper;
+  border: 2px solid $harmony-ink;
+  border-radius: 0;
+  box-shadow: 5px 5px 0 $harmony-ink;
+
+  &:hover {
+    box-shadow: 6px 6px 0 $harmony-red;
+  }
+}
+
+.card__grid-img {
+  border-bottom: 2px solid $harmony-ink;
+
+  img {
+    border-radius: 0;
+  }
+}
+
+.card__grid-text h3,
+.card__list-title,
+.card__highlight-text h3 {
+  color: $harmony-ink;
+}
+
+.statistic {
+  background: $harmony-paper;
+  border: 2px solid $harmony-ink;
+  border-radius: 0;
+}
+
+.label {
+  border-radius: 0;
+  background: $harmony-ochre-tint;
+  color: $harmony-brown;
+  font-weight: 700;
+}
+
+// Forms
+input[type="text"],
+input[type="email"],
+input[type="search"],
+input[type="url"],
+input[type="date"],
+input[type="datetime-local"],
+textarea,
+select {
+  border: 2px solid $harmony-ink;
+  border-radius: 0;
+}
+
+// Comments: an ochre rule for a comment, ink for a reply.
+.comment-thread > .comment,
+.comment__content {
+  border-radius: 0;
+}
+
+// Footer: the frieze, then the twill weave under a dark wash.
+footer[role="contentinfo"] {
+  &::before {
+    @include harmony-frieze;
+
+    content: "";
+    display: block;
+  }
+
+  .main-footer {
+    @include harmony-twill(0.88);
+  }
+
+  .mini-footer {
+    background: $harmony-ink;
+  }
+}
+
+// Hide the home page hero's "Participate" button (kept from the earlier theme).
 #hero-cta,
 a#hero-cta,
 .hero a#hero-cta {
   display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
 }
