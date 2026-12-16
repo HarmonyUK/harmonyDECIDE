@@ -46,6 +46,7 @@ module Harmony
     end
 
     # One line per difference between the database and the export; empty when they match.
+    # Assemblies not in the export (the refounding's new spaces, later ones) are not checked.
     def verify
       differences = []
       by_slug = Decidim::Assembly.where(organization: @organization).index_by(&:slug)
@@ -60,9 +61,6 @@ module Harmony
         differences.concat(entry_differences(assembly, entry).map { |what| "#{slug}: #{what}" })
       end
 
-      (by_slug.keys - @entries.map { |entry| entry.fetch("slug") }).sort.each do |slug|
-        differences << "#{slug}: in the database but not in the export"
-      end
       differences
     end
 

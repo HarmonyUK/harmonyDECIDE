@@ -120,4 +120,11 @@ class AssemblyImportTest < ActiveSupport::TestCase
     assert_includes differences.first, "parent-assembly"
     assert_includes differences.first, "related_assemblies"
   end
+
+  test "verify ignores assemblies that are not in the export, such as the refounding's new spaces" do
+    @import.call
+    Harmony::NewSpaces.new(organization: @organization).call
+
+    assert_equal [], @import.verify
+  end
 end

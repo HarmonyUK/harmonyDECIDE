@@ -24,4 +24,12 @@ namespace :harmony do
       end
     end
   end
+
+  namespace :spaces do
+    desc "Create the refounding process, the volunteer group, and the general forum, unpublished (doc-njn task 10)"
+    task create: :environment do
+      result = Harmony::NewSpaces.new(organization: Decidim::Organization.sole).call
+      puts "created #{result[:created]}"
+    end
+  end
 end
