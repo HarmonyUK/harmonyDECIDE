@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "child-assembly",
+    "parent_slug": "parent-assembly",
+    "weight": 2,
+    "title": { "en": "Child Assembly" },
+    "subtitle": { "en": "A child" },
+    "short_description": { "en": "<p>Short child.</p>" },
+    "description": { "en": "<p>Child description.</p>" },
+    "published": true,
+    "private_space": false,
+    "is_transparent": true,
+    "hero_image": "child-logo.png"
+  },
+  {
+    "slug": "parent-assembly",
+    "parent_slug": null,
+    "weight": 1,
+    "title": { "en": "Parent Assembly" },
+    "subtitle": { "en": "A parent" },
+    "short_description": { "en": "<p>Short parent.</p>" },
+    "description": { "en": "<p>Parent description.</p>" },
+    "published": true,
+    "private_space": false,
+    "is_transparent": true,
+    "hero_image": "parent-logo.png"
+  },
+  {
+    "slug": "private-assembly",
+    "parent_slug": "parent-assembly",
+    "weight": 3,
+    "title": { "en": "Private Assembly" },
+    "subtitle": { "en": "" },
+    "short_description": { "en": "<p>Short private.</p>" },
+    "description": { "en": "<p>Private description.</p>" },
+    "published": false,
+    "private_space": true,
+    "is_transparent": false,
+    "hero_image": null
+  }
+]
