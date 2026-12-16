@@ -63,6 +63,25 @@ class KeycloakOnlySignInTest < ActionDispatch::IntegrationTest
     assert_equal 0, user.reload.failed_attempts
   end
 
+  # With unconfirmed access allowed, Decidim's sign-up signs the new user in at
+  # once. Even without it, a password account could claim a member's email
+  # before their first Keycloak sign-in links to it.
+  test "registration creates no account and no session" do
+    organization = organization_with("enabled")
+    old = Decidim::User.allow_unconfirmed_access_for
+    Decidim::User.allow_unconfirmed_access_for = 2.days
+
+    post routes.user_registration_path(locale: "en"), params: {
+      user: { sign_up_as: "user", name: "New Person", nickname: "newperson", email: "new@example.org",
+              password: PASSWORD, password_confirmation: PASSWORD, tos_agreement: "1", newsletter: "0" }
+    }
+
+    assert_not Decidim::User.exists?(email: "new@example.org", organization:), "registration created an account"
+    assert_signed_in(false)
+  ensure
+    Decidim::User.allow_unconfirmed_access_for = old
+  end
+
   test "a password reset link neither sets a password nor signs in" do
     organization = organization_with("enabled")
     user = create(:user, :confirmed, organization:, password: PASSWORD, password_confirmation: PASSWORD)
