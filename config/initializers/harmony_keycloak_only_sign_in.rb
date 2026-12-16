@@ -12,6 +12,9 @@
 #    only while registration is disabled.
 # 3. An invitation link, which takes a password and signs in.
 # 4. A confirmation link, which signs in (ConfirmationsController#after_confirmation_path_for).
+# 5. Registration, in any mode but "disabled". It creates a password account, which a
+#    later Keycloak sign-in with the same email links to. With unconfirmed access
+#    allowed (DECIDIM_UNCONFIRMED_ACCESS_FOR), it also signs the new user in.
 #
 # These guards hold in every registration mode, so changing the mode in the admin
 # panel does not reopen them. They apply to Decidim::User only. The /system admin
@@ -21,11 +24,21 @@
 # A user who has a password can still use it nowhere: setting one on the account
 # page or at /change_password opens no session.
 #
+# Not covered here:
+# - OAuth access tokens (scope "user") from Decidim's own OAuth provider act as a
+#   session until they expire, and signing out does not revoke them. Minting one
+#   needs a Keycloak session and an OAuth application; none is configured.
+# - Ephemeral users: decidim-verifications signs them in directly
+#   (AuthorizationsController#set_ephemeral_user). Only a verification workflow
+#   registered with ephemeral: true reaches it; none is.
+#
 # Test: test/harmony/keycloak_only_sign_in_test.rb.
 # Upgrade seams to re-check on any Decidim or Devise bump: the strategy class
 # Devise::Strategies::DatabaseAuthenticatable, devise_invitable's
-# allow_insecure_sign_in_after_accept, and the sign_in call in
-# Decidim::Devise::ConfirmationsController#after_confirmation_path_for.
+# allow_insecure_sign_in_after_accept, the sign_in call in
+# Decidim::Devise::ConfirmationsController#after_confirmation_path_for, the
+# sign_up call in Decidim::Devise::RegistrationsController#create, and the two
+# "Not covered" paths above.
 module HarmonyKeycloakOnlySignIn
   # 1. Warden skips a strategy whose valid? is false. Returning false before
   # authenticate! means the password is never checked, so wrong passwords do not
@@ -74,6 +87,19 @@ module HarmonyKeycloakOnlySignIn
       new_user_session_path
     end
   end
+
+  # 5. Refuse sign-up. The cancel action stays: it only clears OAuth session data.
+  module NoRegistration
+    def self.prepended(base)
+      base.prepend_before_action :refuse_registration, only: [:new, :create]
+    end
+
+    private
+
+    def refuse_registration
+      redirect_to new_user_session_path
+    end
+  end
 end
 
 require "devise/strategies/database_authenticatable"
@@ -84,4 +110,5 @@ Rails.application.config.to_prepare do
   Decidim::Devise::PasswordsController.prepend(HarmonyKeycloakOnlySignIn::NoPasswordReset)
   Decidim::Devise::InvitationsController.prepend(HarmonyKeycloakOnlySignIn::NoInvitationPassword)
   Decidim::Devise::ConfirmationsController.prepend(HarmonyKeycloakOnlySignIn::NoConfirmationSignIn)
+  Decidim::Devise::RegistrationsController.prepend(HarmonyKeycloakOnlySignIn::NoRegistration)
 end
