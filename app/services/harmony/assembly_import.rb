@@ -8,12 +8,16 @@ module Harmony
   # the tree, titles, descriptions, publication, privacy, and hero images, with no
   # components and no content. Keyed on slug, so a second run changes nothing.
   #
+  # Each assembly's landing page blocks (content_blocks: manifest name and settings, in
+  # page order) are created published; blocks an admin adds later are left alone.
+  #
   # The export (scripts/export-harmony-assemblies.rb in harmony-ops) gives the 0.31
   # flags private_space and is_transparent. Decidim 0.32 uses access_mode instead:
   # not private -> open; private and transparent -> transparent; private and not
   # transparent -> restricted.
   class AssemblyImport
     TRANSLATED_FIELDS = %w(title subtitle short_description description).freeze
+    LANDING_SCOPE = "assembly_homepage"
 
     def initialize(organization:, json_path:, images_dir:)
       @organization = organization
@@ -30,10 +34,11 @@ module Harmony
         changed = assembly.changed?
         assembly.save! if changed
         image_changed = sync_hero_image(assembly, entry)
+        blocks_changed = sync_content_blocks(assembly, entry)
 
         if created
           counts[:created] += 1
-        elsif changed || image_changed
+        elsif changed || image_changed || blocks_changed
           counts[:updated] += 1
         end
       end
@@ -145,7 +150,49 @@ module Harmony
     end
 
     def entry_differences(assembly, entry)
-      field_differences(assembly, entry) + Array(hero_image_difference(assembly, entry))
+      field_differences(assembly, entry) + Array(hero_image_difference(assembly, entry)) +
+        content_block_differences(assembly, entry)
+    end
+
+    def landing_block(assembly, manifest_name)
+      Decidim::ContentBlock.find_or_initialize_by(organization: @organization, scope_name: LANDING_SCOPE,
+                                                  scoped_resource_id: assembly.id, manifest_name:)
+    end
+
+    def wanted_blocks(entry)
+      entry.fetch("content_blocks").each_with_index.map do |spec, index|
+        name = spec.fetch("manifest_name")
+        unless Decidim.content_blocks.for(LANDING_SCOPE).any? { |manifest| manifest.name.to_s == name }
+          raise ArgumentError, "#{entry.fetch("slug")}: unknown landing page block #{name}"
+        end
+
+        { name:, weight: (index + 1) * 10, settings: spec.fetch("settings") }
+      end
+    end
+
+    # Returns true when it created or changed a block.
+    def sync_content_blocks(assembly, entry)
+      wanted_blocks(entry).map do |wanted|
+        block = landing_block(assembly, wanted[:name])
+        block.weight = wanted[:weight]
+        block[:settings] = wanted[:settings]
+        block.published_at ||= Time.current
+        next false unless block.changed?
+
+        block.save!
+        true
+      end.any?
+    end
+
+    def content_block_differences(assembly, entry)
+      wanted_blocks(entry).filter_map do |wanted|
+        block = landing_block(assembly, wanted[:name])
+        if block.new_record?
+          "content block #{wanted[:name]} missing"
+        elsif block.weight != wanted[:weight] || block[:settings] != wanted[:settings] || !block.published?
+          "content block #{wanted[:name]} differs"
+        end
+      end
     end
 
     def field_differences(assembly, entry)

@@ -3,39 +3,111 @@
     "slug": "child-assembly",
     "parent_slug": "parent-assembly",
     "weight": 2,
-    "title": { "en": "Child Assembly" },
-    "subtitle": { "en": "A child" },
-    "short_description": { "en": "<p>Short child.</p>" },
-    "description": { "en": "<p>Child description.</p>" },
+    "title": {
+      "en": "Child Assembly"
+    },
+    "subtitle": {
+      "en": "A child"
+    },
+    "short_description": {
+      "en": "<p>Short child.</p>"
+    },
+    "description": {
+      "en": "<p>Child description.</p>"
+    },
     "published": true,
     "private_space": false,
     "is_transparent": true,
-    "hero_image": "child-logo.png"
+    "hero_image": "child-logo.png",
+    "content_blocks": [
+      {
+        "manifest_name": "hero",
+        "settings": {}
+      },
+      {
+        "manifest_name": "main_data",
+        "settings": {}
+      },
+      {
+        "manifest_name": "metadata",
+        "settings": {}
+      }
+    ]
   },
   {
     "slug": "parent-assembly",
     "parent_slug": null,
     "weight": 1,
-    "title": { "en": "Parent Assembly" },
-    "subtitle": { "en": "A parent" },
-    "short_description": { "en": "<p>Short parent.</p>" },
-    "description": { "en": "<p>Parent description.</p>" },
+    "title": {
+      "en": "Parent Assembly"
+    },
+    "subtitle": {
+      "en": "A parent"
+    },
+    "short_description": {
+      "en": "<p>Short parent.</p>"
+    },
+    "description": {
+      "en": "<p>Parent description.</p>"
+    },
     "published": true,
     "private_space": false,
     "is_transparent": true,
-    "hero_image": "parent-logo.png"
+    "hero_image": "parent-logo.png",
+    "content_blocks": [
+      {
+        "manifest_name": "hero",
+        "settings": {}
+      },
+      {
+        "manifest_name": "main_data",
+        "settings": {}
+      },
+      {
+        "manifest_name": "related_assemblies",
+        "settings": {
+          "max_results": "3"
+        }
+      },
+      {
+        "manifest_name": "metadata",
+        "settings": {}
+      }
+    ]
   },
   {
     "slug": "private-assembly",
     "parent_slug": "parent-assembly",
     "weight": 3,
-    "title": { "en": "Private Assembly" },
-    "subtitle": { "en": "" },
-    "short_description": { "en": "<p>Short private.</p>" },
-    "description": { "en": "<p>Private description.</p>" },
+    "title": {
+      "en": "Private Assembly"
+    },
+    "subtitle": {
+      "en": ""
+    },
+    "short_description": {
+      "en": "<p>Short private.</p>"
+    },
+    "description": {
+      "en": "<p>Private description.</p>"
+    },
     "published": false,
     "private_space": true,
     "is_transparent": false,
-    "hero_image": null
+    "hero_image": null,
+    "content_blocks": [
+      {
+        "manifest_name": "hero",
+        "settings": {}
+      },
+      {
+        "manifest_name": "main_data",
+        "settings": {}
+      },
+      {
+        "manifest_name": "metadata",
+        "settings": {}
+      }
+    ]
   }
 ]

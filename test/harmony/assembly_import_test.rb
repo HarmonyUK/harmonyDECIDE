@@ -83,4 +83,41 @@ class AssemblyImportTest < ActiveSupport::TestCase
     assert(differences.any? { |line| line.include?("private-assembly") })
     assert(differences.any? { |line| line.include?("parent-assembly") && line.include?("hero_image") })
   end
+
+  def landing_blocks(assembly)
+    Decidim::ContentBlock.where(organization: @organization, scope_name: "assembly_homepage", scoped_resource_id: assembly.id)
+                         .order(:weight)
+  end
+
+  test "creates each assembly's landing page blocks, published, in order, with their settings" do
+    @import.call
+    parent = Decidim::Assembly.find_by!(organization: @organization, slug: "parent-assembly")
+    child = Decidim::Assembly.find_by!(organization: @organization, slug: "child-assembly")
+
+    assert_equal %w(hero main_data metadata), landing_blocks(child).map(&:manifest_name)
+    assert_equal %w(hero main_data related_assemblies metadata), landing_blocks(parent).map(&:manifest_name)
+    assert(landing_blocks(parent).all?(&:published?))
+    related = landing_blocks(parent).find_by!(manifest_name: "related_assemblies")
+    assert_equal({ "max_results" => "3" }, related[:settings])
+  end
+
+  test "a second run adds no landing page blocks" do
+    @import.call
+    count = Decidim::ContentBlock.where(organization: @organization, scope_name: "assembly_homepage").count
+    assert_equal 10, count
+
+    assert_equal({ created: 0, updated: 0 }, @import.call)
+    assert_equal count, Decidim::ContentBlock.where(organization: @organization, scope_name: "assembly_homepage").count
+  end
+
+  test "verify names an assembly whose landing page block is missing" do
+    @import.call
+    parent = Decidim::Assembly.find_by!(organization: @organization, slug: "parent-assembly")
+    landing_blocks(parent).find_by!(manifest_name: "related_assemblies").destroy!
+
+    differences = @import.verify
+    assert_equal 1, differences.size
+    assert_includes differences.first, "parent-assembly"
+    assert_includes differences.first, "related_assemblies"
+  end
 end
