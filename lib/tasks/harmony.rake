@@ -32,4 +32,12 @@ namespace :harmony do
       puts "created #{result[:created]}"
     end
   end
+
+  namespace :mail do
+    desc "Queue a plain test email to the address, through Sidekiq and the organisation's SMTP settings: harmony:mail:check[address]"
+    task :check, [:to] => :environment do |_task, args|
+      Harmony::MailCheckMailer.check(organization: Decidim::Organization.sole, to: args.fetch(:to)).deliver_later
+      puts "queued a test email to #{args.fetch(:to)}"
+    end
+  end
 end

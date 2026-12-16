@@ -1,0 +1,6 @@
+en:
+  harmony:
+    mail_check_mailer:
+      check:
+        subject: Harmony Decidim mail check
+        body: Test message from decide.harmonyuk.org, sent through the mailers queue. No reply needed.
