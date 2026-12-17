@@ -1,0 +1,205 @@
+// Item pages (harmony-ops-546edd): discussions, meetings, proposals and the
+// other component pages drawn by Decidim's layouts/decidim/shared/_layout_item.
+//
+// Stock 0.32 puts the main column in columns 2 to 8 and the aside in
+// columns 10 and 11 of the 12, so the page does not line up with the header
+// and the aside is narrow. Here the main column takes columns 1 to 8 and the
+// aside columns 9 to 12, both edges on the header's.
+//
+// The heading (title and author) sits on an ink band, edge to edge, whose
+// bottom edge is the logo's red and ochre diagonal. Meeting pages keep the
+// heading on cream, because their heading also holds the calendar and map.
+
+$harmony-item-band: ".layout-item:has(> .layout-item__main > .layout-main__heading):not(:has(.meeting__calendar-container))";
+
+// The band reaches past the page's container, so the page clips sideways
+// overflow (overflow-x: clip leaves vertical overflow and sticky alone).
+.layout-container [data-content] {
+  overflow-x: clip;
+}
+
+.layout-item {
+  row-gap: 48px;
+  padding-bottom: 64px;
+
+  @media (min-width: 1024px) {
+    column-gap: 48px;
+    padding-top: 48px;
+  }
+
+  &__main {
+    @media (min-width: 1024px) {
+      grid-column: 1 / span 8;
+    }
+  }
+
+  &__aside {
+    @media (min-width: 1024px) {
+      grid-column: 9 / span 4;
+    }
+  }
+}
+
+// The aside's boxes become placards.
+.layout-item__aside .rounded.bg-background {
+  background: $harmony-paper;
+  border: 2px solid $harmony-ink;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 $harmony-ink;
+  padding: 20px;
+}
+
+// Ink band head.
+#{$harmony-item-band} {
+  // The band starts under the menu bar.
+  padding-top: 0;
+
+  // --harmony-band-tan is tan(--harmony-band-angle); --harmony-band-cut is how
+  // far above the heading's bottom the diagonal meets the heading's left edge.
+  --harmony-band-angle: 5deg;
+  --harmony-band-tan: 0.0875;
+  --harmony-band-cut: 48px;
+
+  @media (min-width: 1024px) {
+    --harmony-band-angle: 3deg;
+    --harmony-band-tan: 0.0524;
+    --harmony-band-cut: 56px;
+  }
+
+  > .layout-item__main > .layout-main__heading {
+    position: relative;
+    z-index: 0;
+    padding-top: 32px;
+    // Room for the diagonal under the text: the cut, the rise across the
+    // heading (its width is the main column's, which padding % refers to),
+    // and a margin.
+    padding-bottom: calc(
+      var(--harmony-band-cut) + 100% * var(--harmony-band-tan) + 24px
+    );
+    color: $harmony-cream;
+
+    @media (min-width: 1024px) {
+      padding-top: 48px;
+    }
+
+    // Ink, edge to edge, cut along the diagonal. The diagonal runs through
+    // the heading's left edge at --harmony-band-cut above its bottom and rises
+    // to the right; 100vw to each side covers any screen.
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: -100vw;
+      right: -100vw;
+      pointer-events: none;
+    }
+
+    &::before {
+      top: 0;
+      bottom: 0;
+      background: $harmony-ink;
+      clip-path: polygon(
+        0 0,
+        calc(100vw + 6000px) 0,
+        calc(100vw + 6000px)
+          calc(
+            100% - var(--harmony-band-cut) - 6000px * var(--harmony-band-tan)
+          ),
+        0 calc(100% - var(--harmony-band-cut) + 100vw * var(--harmony-band-tan))
+      );
+    }
+
+    // The red and ochre stripe below the cut, skewed to the same angle about
+    // the same point.
+    &::after {
+      top: calc(100% - var(--harmony-band-cut));
+      height: 44px;
+      background: linear-gradient(
+        to bottom,
+        $harmony-red 0 36px,
+        $harmony-ochre 36px 44px
+      );
+      transform: skewY(calc(-1 * var(--harmony-band-angle)));
+      transform-origin: 100vw 0;
+    }
+
+    h1 {
+      color: $harmony-cream;
+    }
+
+    a,
+    .author__name,
+    .layout-author [data-target*="dropdown"],
+    .layout-author [data-target*="dropdown"] svg {
+      color: $harmony-ochre;
+      fill: currentColor;
+    }
+
+    .text-gray-2,
+    .author__metadata {
+      color: $harmony-on-ink;
+    }
+
+    // The resource menu opens on white.
+    .dropdown {
+      color: $harmony-ink;
+
+      a {
+        color: $harmony-red-text;
+      }
+    }
+  }
+
+  // On desktop the aside sits over the band, level with the title. Only
+  // there: on phones the aside holds Decidim's fixed vote and join bars
+  // (z-index 30), which a stacking context here would trap.
+  > .layout-item__aside {
+    @media (min-width: 1024px) {
+      position: relative;
+      z-index: 1;
+      margin-top: 48px;
+    }
+  }
+}
+
+// Comments start under an ink rule, without Decidim's extra top margin.
+.layout-item__aside--footer {
+  border-top: 4px solid $harmony-ink;
+  padding-top: 8px;
+
+  .comments__header {
+    margin-top: 0;
+  }
+}
+
+// Comments: the form and each thread as placards; an ochre rule for a
+// comment, ink for a reply.
+.comments .add-comment {
+  @media (min-width: 768px) {
+    background: $harmony-paper;
+    border: 2px solid $harmony-ink;
+    border-radius: 0;
+    box-shadow: 6px 6px 0 $harmony-ink;
+    padding: 16px 20px 20px;
+  }
+}
+
+.comments .add-comment textarea {
+  background: $harmony-paper;
+  border: 2px solid $harmony-ink;
+  border-radius: 0;
+}
+
+.comment-thread > .comment {
+  background: $harmony-paper;
+  border: 2px solid $harmony-ink;
+  border-left: 8px solid $harmony-ochre;
+  border-radius: 0;
+}
+
+.comment-reply {
+  border: 0;
+  border-left: 4px solid $harmony-ink;
+  border-radius: 0;
+}
