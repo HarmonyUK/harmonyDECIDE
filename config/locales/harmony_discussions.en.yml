@@ -1,0 +1,12 @@
+en:
+  harmony:
+    content_blocks:
+      discussions:
+        name: Discussions
+        open:
+          one: 1 open
+          other: "%{count} open"
+        active: Active %{time_ago} ago
+        empty: No discussions yet
+        start: Start a discussion
+        go_to_board: Go to the board

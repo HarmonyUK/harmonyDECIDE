@@ -1,0 +1,29 @@
+<section id="harmony_discussions" class="home__section harmony-discussions">
+  <div class="home__section-header">
+    <h2 class="home__section-title"><%= t("harmony.content_blocks.discussions.name") %></h2>
+  </div>
+  <ul class="harmony-discussions__list">
+    <% boards.each do |board| %>
+      <li class="harmony-discussions__row">
+        <div class="harmony-discussions__head">
+          <%= link_to translated_attribute(board.component.name), board_path(board), class: "harmony-discussions__board" %>
+          <span class="harmony-discussions__space"><%= translated_attribute(board.space.title) %></span>
+        </div>
+        <% if board.latest_debate %>
+          <p class="harmony-discussions__meta">
+            <%= t("harmony.content_blocks.discussions.open", count: board.open_count) %> ·
+            <%= activity_line(board) %>
+          </p>
+          <%= link_to translated_attribute(board.latest_debate.title), debate_path(board.latest_debate), class: "harmony-discussions__latest" %>
+        <% else %>
+          <p class="harmony-discussions__meta"><%= t("harmony.content_blocks.discussions.empty") %></p>
+          <% if creation_enabled?(board) %>
+            <%= link_to t("harmony.content_blocks.discussions.start"), new_debate_path(board), class: "harmony-discussions__latest" %>
+          <% else %>
+            <%= link_to t("harmony.content_blocks.discussions.go_to_board"), board_path(board), class: "harmony-discussions__latest" %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>
