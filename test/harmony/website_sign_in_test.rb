@@ -31,15 +31,13 @@ class WebsiteSignInTest < ActionDispatch::IntegrationTest
   include FactoryBot::Syntax::Methods
   include Devise::Test::IntegrationHelpers
 
-  WEBSITE = "https://harmonyuk.test"
+  WEBSITE = ENV.fetch("HARMONY_WEBSITE_URL") # set by test_helper.rb
 
   def routes
     Decidim::Core::Engine.routes.url_helpers
   end
 
   setup do
-    @previous_website = ENV.fetch("HARMONY_WEBSITE_URL", nil)
-    ENV["HARMONY_WEBSITE_URL"] = WEBSITE
     enc = ->(value) { Decidim::AttributeEncryptor.encrypt(value) }
     @organization = create(:organization, host: "www.example.com", omniauth_settings: {
                              "omniauth_settings_keycloakopenid_enabled" => true,
@@ -48,10 +46,6 @@ class WebsiteSignInTest < ActionDispatch::IntegrationTest
                              "omniauth_settings_keycloakopenid_site" => enc.call("https://keycloak.example.org"),
                              "omniauth_settings_keycloakopenid_realm" => enc.call("HarmonyAuth")
                            })
-  end
-
-  teardown do
-    ENV["HARMONY_WEBSITE_URL"] = @previous_website
   end
 
   test "Sign in goes to the website first" do
