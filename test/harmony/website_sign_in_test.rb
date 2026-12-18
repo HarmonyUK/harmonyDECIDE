@@ -27,17 +27,6 @@ module RunFailureWhenMarked
 end
 Decidim::Devise::OmniauthRegistrationsController.prepend(RunFailureWhenMarked)
 
-# The failure page renders the site layout, which needs the webpack manifest. A
-# test run without built assets gets a manifest that names every file.
-class StubManifest < Shakapacker::Manifest
-  def initialize; end
-
-  def lookup(name, _pack_type = {}) = "/packs-test/#{name}"
-  def lookup!(name, _pack_type = {}) = "/packs-test/#{name}"
-  def lookup_pack_with_chunks(name, _pack_type = {}) = ["/packs-test/#{name}"]
-  def lookup_pack_with_chunks!(name, _pack_type = {}) = ["/packs-test/#{name}"]
-end
-
 class WebsiteSignInTest < ActionDispatch::IntegrationTest
   include FactoryBot::Syntax::Methods
   include Devise::Test::IntegrationHelpers
@@ -98,13 +87,7 @@ class WebsiteSignInTest < ActionDispatch::IntegrationTest
   # The failure page comes first, so a failure never loops through the website.
   [{}, { from_website: 1 }].each do |extra|
     test "a sign-in failure still shows the failure page (#{extra.empty? ? 'without' : 'with'} from_website)" do
-      instance = Shakapacker.instance
-      instance.define_singleton_method(:manifest) { StubManifest.new }
-      begin
-        check_failure_page(extra)
-      ensure
-        instance.singleton_class.remove_method(:manifest)
-      end
+      check_failure_page(extra)
     end
   end
 
