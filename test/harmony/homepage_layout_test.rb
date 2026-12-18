@@ -62,6 +62,7 @@ class HomepageLayoutTest < ActiveSupport::TestCase
   end
 
   test "the hero button goes to the forum until the refounding is published" do
+    space(Decidim::Assembly, "forum").update!(published_at: Time.current)
     arrange
     forum_path = Decidim::ResourceLocatorPresenter.new(space(Decidim::Assembly, "forum")).path
     assert_equal forum_path, hero.settings.cta_button_path["en"]
@@ -82,5 +83,25 @@ class HomepageLayoutTest < ActiveSupport::TestCase
     assert_equal count, homepage_blocks.count
     assert_equal "Welcome back", hero.reload.settings.welcome_text["en"]
     assert_equal LAYOUT, homepage_blocks.published.order(:weight).map(&:manifest_name)
+  end
+
+  test "the hero button is left alone while neither space is published" do
+    arrange
+
+    assert_nil hero.reload.settings.cta_button_path["en"].presence
+  end
+
+  test "the hero button moves on a hero saved through the admin form" do
+    space(Decidim::Assembly, "forum").update!(published_at: Time.current)
+    # The admin form stores one key per locale beside the hash key, as Decidim's
+    # settings schema writes them.
+    hero.update!(settings: { "cta_button_path" => { "en" => "/old" }, "cta_button_path_en" => "/old",
+                             "welcome_text" => { "en" => "Welcome back" }, "welcome_text_en" => "Welcome back" })
+
+    arrange
+
+    assert_equal Decidim::ResourceLocatorPresenter.new(space(Decidim::Assembly, "forum")).path,
+                 hero.reload.settings.cta_button_path["en"]
+    assert_equal "Welcome back", hero.settings.welcome_text["en"]
   end
 end

@@ -37,8 +37,9 @@ module Harmony
     attr_reader :organization, :user
 
     def components
+      # visible: false is the admin's "Hide" action, which takes a board off the space's menu.
       Decidim::Component.published
-                        .where(manifest_name: "debates", participatory_space: visible_spaces)
+                        .where(manifest_name: "debates", visible: true, participatory_space: visible_spaces)
                         .order(:weight, :id)
                         .includes(:participatory_space)
     end

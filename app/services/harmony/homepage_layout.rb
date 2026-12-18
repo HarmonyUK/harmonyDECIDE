@@ -58,15 +58,22 @@ module Harmony
     end
 
     # The hero button goes to Refounding Harmony once it is published, and to the
-    # General Forum until then. Only cta_button_path changes.
+    # General Forum until then. If neither is published, the button is left as it
+    # is. Only cta_button_path changes.
+    #
+    # The admin form stores a translated setting twice: as a hash and as one key
+    # per locale (cta_button_path_en). On read the per-locale keys win, so both
+    # forms are written.
     def point_hero_button
       target = hero_target
       return unless target
 
       hero = homepage_blocks.find_by!(manifest_name: "hero")
       path = Decidim::ResourceLocatorPresenter.new(target).path
+      locales = (Decidim.available_locales.map(&:to_s) | organization.available_locales.map(&:to_s))
       settings = (hero.read_attribute(:settings) || {}).to_h
-      settings["cta_button_path"] = organization.available_locales.index_with { path }
+      settings["cta_button_path"] = locales.index_with { path }
+      locales.each { |locale| settings["cta_button_path_#{locale.gsub("-", "__")}"] = path }
       hero.update!(settings:)
     end
 
@@ -74,7 +81,8 @@ module Harmony
       process = Decidim::ParticipatoryProcess.find_by(organization:, slug: REFOUNDING_PROCESS)
       return process if process&.published?
 
-      Decidim::Assembly.find_by(organization:, slug: FORUM_ASSEMBLY)
+      forum = Decidim::Assembly.find_by(organization:, slug: FORUM_ASSEMBLY)
+      forum if forum&.published?
     end
   end
 end

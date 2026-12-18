@@ -97,4 +97,10 @@ class DiscussionBoardsTest < ActiveSupport::TestCase
     assert_nil board.latest_debate
     assert_equal @public_space, board.space
   end
+
+  test "a board the admin hid from the space menu is left out" do
+    @board_b.update!(visible: false)
+
+    assert_equal [@board_a.id], board_ids_for(@user)
+  end
 end

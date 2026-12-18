@@ -31,8 +31,12 @@ module Harmony
         Decidim::ResourceLocatorPresenter.new(debate).path
       end
 
+      # Offer "Start a discussion" only where the viewer could start one: creation
+      # is on and they may take part in the space (Decidim::Debates::Permissions
+      # #can_create_debate? also needs both). Anyone else gets "Go to the board".
       def creation_enabled?(board)
-        board.component.current_settings.try(:creation_enabled) == true
+        board.component.current_settings.try(:creation_enabled) == true &&
+          board.space.can_participate?(current_user)
       end
 
       def new_debate_path(board)

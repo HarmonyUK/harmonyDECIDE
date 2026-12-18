@@ -80,4 +80,15 @@ class DiscussionsBlockTest < ActionDispatch::IntegrationTest
     assert_select ".harmony-discussions__row", text: /Branch building/
     assert_not_includes response.body, "Secret plans"
   end
+
+  test "a non-member of a transparent space is not offered a start link" do
+    transparent = create(:assembly, :published, :transparent, organization: @organization)
+    empty = board("Open book", space: transparent, creation_enabled: true)
+
+    home_page
+
+    assert_select ".harmony-discussions__row a[href='#{Decidim::EngineRouter.main_proxy(empty).root_path}']",
+                  text: "Go to the board"
+    assert_select "a", text: "Start a discussion", count: 0
+  end
 end
