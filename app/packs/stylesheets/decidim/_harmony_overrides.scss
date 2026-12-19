@@ -239,10 +239,3 @@ footer[role="contentinfo"] {
     background: $harmony-ink;
   }
 }
-
-// Hide the home page hero's "Participate" button (kept from the earlier theme).
-#hero-cta,
-a#hero-cta,
-.hero a#hero-cta {
-  display: none !important;
-}
