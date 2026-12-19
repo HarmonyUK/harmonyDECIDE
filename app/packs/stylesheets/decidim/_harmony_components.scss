@@ -58,3 +58,62 @@
     }
   }
 }
+
+// Home page Discussions block: app/cells/harmony/content_blocks/discussions
+// (plan doc-9ma task 2). One placard per debates board.
+.harmony-discussions {
+  &__list {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr;
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: $harmony-paper;
+    border: 2px solid $harmony-ink;
+    box-shadow: 5px 5px 0 $harmony-ink;
+    padding: 16px 18px;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  &__board {
+    font-family: $harmony-head;
+    font-weight: 800;
+    font-size: 19px;
+    color: $harmony-ink;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__space {
+    font-size: 13px;
+    color: $harmony-grey;
+  }
+
+  &__meta {
+    font-size: 14px;
+    color: $harmony-grey;
+  }
+
+  &__latest {
+    color: $harmony-red-text;
+    font-weight: 700;
+  }
+}

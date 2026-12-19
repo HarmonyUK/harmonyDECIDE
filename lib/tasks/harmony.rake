@@ -25,6 +25,15 @@ namespace :harmony do
     end
   end
 
+  namespace :homepage do
+    desc "Put the home page blocks in the order of design doc-jw4; safe to run again (plan doc-9ma task 3)"
+    task arrange: :environment do
+      result = Harmony::HomepageLayout.new(organization: Decidim::Organization.sole).call
+      puts "published: #{result[:published].join(", ")}"
+      puts "removed: #{result[:removed].join(", ")}"
+    end
+  end
+
   namespace :spaces do
     desc "Create the refounding process, the volunteer group, and the general forum, unpublished (doc-njn task 10)"
     task create: :environment do
