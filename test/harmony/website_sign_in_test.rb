@@ -127,4 +127,41 @@ class WebsiteSignInTest < ActionDispatch::IntegrationTest
     expected = "https://harmonyuk.test/api/auth/signed-out?next=https%3A%2F%2Fwww.example.com%2F"
     assert_includes response.body, %(name="post_logout_redirect_uri" value="#{expected}")
   end
+
+  # Final review M5: a trailing slash on HARMONY_WEBSITE_URL must not give "//login".
+  def with_website_url(value)
+    saved = ENV.fetch("HARMONY_WEBSITE_URL", nil)
+    ENV["HARMONY_WEBSITE_URL"] = value
+    yield
+  ensure
+    ENV["HARMONY_WEBSITE_URL"] = saved
+  end
+
+  test "with a trailing slash on the website address, Sign in goes to /login, not //login" do
+    with_website_url("https://harmonyuk.test/") do
+      get routes.new_user_session_path(locale: "en")
+    end
+
+    assert_redirected_to %r{\Ahttps://harmonyuk\.test/login\?redirect_uri=}
+  end
+
+  test "with a trailing slash on the website address, signed_out goes to the website once" do
+    with_website_url("https://harmonyuk.test//") do
+      get "/harmony/signed_out"
+    end
+
+    assert_redirected_to "https://harmonyuk.test"
+  end
+
+  test "with a trailing slash on the website address, Log out ends at /api/auth/signed-out" do
+    sign_in create(:user, :confirmed, organization: @organization), scope: :user
+
+    with_website_url("https://harmonyuk.test/") do
+      delete routes.destroy_user_session_path(locale: "en")
+    end
+
+    assert_response :success
+    expected = "https://harmonyuk.test/api/auth/signed-out?next=https%3A%2F%2Fwww.example.com%2F"
+    assert_includes response.body, %(name="post_logout_redirect_uri" value="#{expected}")
+  end
 end

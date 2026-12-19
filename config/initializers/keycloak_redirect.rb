@@ -8,16 +8,12 @@
 # Without from_website=1 the person goes to the website; with it, they go to Keycloak.
 # That marker is what stops the two sites sending the person back and forth for ever.
 #
-# HARMONY_WEBSITE_URL has no default: production refuses to boot without it.
+# HARMONY_WEBSITE_URL is read through HarmonyWebsiteUrl (harmony_website_url.rb),
+# which also holds the production boot check.
 #
 # Ported from SocFed's app (memberscharter-aa51b3, memberscharter-501338) for
 # epic harmony-ops-f3ad0d. The harmonyWEB redirect and the SocFed link card are
 # gone: Harmony's Decidim signs in through Keycloak only.
-# SECRET_KEY_BASE_DUMMY is set while the image builds (assets:precompile), which has
-# no environment to read.
-if Rails.env.production? && ENV["SECRET_KEY_BASE_DUMMY"].blank? && ENV["HARMONY_WEBSITE_URL"].blank?
-  raise "HARMONY_WEBSITE_URL is not set. It is the website that signs people in, for example https://harmonyuk.org."
-end
 
 Rails.application.config.to_prepare do
   Decidim::Devise::SessionsController.class_eval do
@@ -59,7 +55,7 @@ Rails.application.config.to_prepare do
     # Keycloak the person lands on the page they started from.
     def redirect_to_website
       back = "https://#{current_organization.host}/users/sign_in?from_website=1"
-      redirect_to "#{ENV.fetch("HARMONY_WEBSITE_URL")}/login?redirect_uri=#{CGI.escape(back)}", allow_other_host: true
+      redirect_to "#{HarmonyWebsiteUrl.fetch}/login?redirect_uri=#{CGI.escape(back)}", allow_other_host: true
     end
 
     def redirect_to_keycloak

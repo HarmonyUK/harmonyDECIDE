@@ -14,7 +14,7 @@ module Harmony
   class SignedOutController < ActionController::API
     def show
       sign_out(:user)
-      redirect_to ENV.fetch("HARMONY_WEBSITE_URL"), allow_other_host: true
+      redirect_to HarmonyWebsiteUrl.fetch, allow_other_host: true
     end
   end
 end
