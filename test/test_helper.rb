@@ -1,7 +1,4 @@
 ENV["RAILS_ENV"] ||= "test"
-# The website that signs people in. Sign in and sign-out read it, so every test
-# run needs one, however it is started (bin/ci, bin/rails test).
-ENV["HARMONY_WEBSITE_URL"] ||= "https://harmonyuk.test"
 require_relative "../config/environment"
 require "rails/test_help"
 
