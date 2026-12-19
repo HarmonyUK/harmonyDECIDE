@@ -86,7 +86,9 @@ module SocfedKeycloakLogout
 
     fields = { client_id: config[:client_id] }
     fields[:id_token_hint] = hint if hint.present?
-    fields[:post_logout_redirect_uri] = "https://#{current_organization.host}/"
+    # The website's sign-out ends its own session and sends the person back to the Forum.
+    next_url = CGI.escape("https://#{current_organization.host}/")
+    fields[:post_logout_redirect_uri] = "#{HarmonyWebsiteUrl.fetch}/api/auth/signed-out?next=#{next_url}"
 
     respond_to do |format|
       format.all { head non_navigational_status }
