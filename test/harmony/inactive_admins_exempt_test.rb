@@ -18,7 +18,7 @@ class InactiveAdminsExemptTest < ActiveSupport::TestCase
   end
 
   def inactive_user(admin:, days:, notification: nil, sent_days_ago: 8)
-    user = create(:user, :confirmed, organization: @organization, admin: admin,
+    user = create(:user, :confirmed, organization: @organization, admin:,
                                      created_at: days.days.ago, current_sign_in_at: days.days.ago)
     if notification
       user.update!(extended_data: { "inactivity_notification" => {
@@ -52,7 +52,7 @@ class InactiveAdminsExemptTest < ActiveSupport::TestCase
     run_job
 
     assert participant.reload.deleted?, "expected the inactive participant to be deleted"
-    refute admin.reload.deleted?, "the inactive admin was deleted"
+    assert_not admin.reload.deleted?, "the inactive admin was deleted"
     assert admin.admin?
   end
 
