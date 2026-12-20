@@ -1,0 +1,33 @@
+<%# socfed: one item in the grouped digest, bead memberscharter-0ee30e. group is a
+    SocfedDigest::Group of SocfedDigest::Item (config/initializers/socfed_digest_grouping.rb).
+    Everything here is escaped by ERB: author names and excerpts are plain
+    Strings and must never be marked html_safe. Only item.intro keeps the
+    stock event HTML, as the stock digest does.
+
+    Size: premailer copies every matching layout and pack rule onto each
+    element, and a table cell collects the most. So entries are plain divs
+    with as few elements, attributes and spaces as possible, and the excerpt
+    inherits the card's type. A digest at both caps must stay under 90 KB
+    (checks_digest.rb D11b); measure again before adding anything here.
+    Classes: harmony-digest-group, -title, -counts, -entry, -author, -excerpt,
+    -rest, -intro, -more (renamed from sfd-* in harmony-ops-3e3eee). -%>
+<% head = group.first %>
+<% counts = [head.space_title.presence,
+             (t("socfed_digest.comments", count: group.comment_count) if group.comment_count.positive?),
+             (t("socfed_digest.other_updates", count: group.other_count) if group.other_count.positive?)].compact %>
+<div class="harmony-digest-group" data-item="<%= group.key.join("#") %>" style="border-top: 2px solid #d9cfc1; padding: 18px 0 4px 0;">
+<h2 style="font-size: 20px; margin: 0 0 4px 0;"><%= link_to decidim_sanitize(head.item_title, strip_tags: true), head.item_url, class: "harmony-digest-title", style: "font-family: Arial, Helvetica, sans-serif; color: #b00e0e; text-decoration: none; font-weight: 700;" %></h2>
+<div class="harmony-digest-counts" style="margin: 0 0 12px 0; font-size: 14px; color: #544e49;"><%= safe_join(counts, " · ") %></div>
+<%# The group shows its newest entries, so the hidden ones are earlier: say so before them. -%>
+<% if group.hidden_count.positive? -%>
+<div class="harmony-digest-more" style="margin: 0 0 14px 0; font-size: 15px;"><%= link_to t("socfed_digest.earlier", count: group.hidden_count), head.item_url %></div>
+<% end -%>
+<% group.entries.each do |item| -%>
+<div class="harmony-digest-entry" style="margin: 0 0 14px 0;"><div style="font-size: 14px; color: #544e49;"><%= item.time_label %><% if item.author_name %> · <b class="harmony-digest-author" style="color: #111010;"><%= item.author_name %></b><% end %></div>
+<% if item.excerpt -%>
+<div style="border-left: 3px solid #c71010; padding: 0 0 0 12px;"><span class="harmony-digest-excerpt"><%= item.excerpt %></span><% if item.trimmed? %> <%= link_to t("socfed_digest.read_rest"), item.url, class: "harmony-digest-rest" %><% end %></div></div>
+<% else -%>
+<div class="harmony-digest-intro"><%= item.intro %></div></div>
+<% end -%>
+<% end -%>
+</div>
