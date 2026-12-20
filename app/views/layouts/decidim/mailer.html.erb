@@ -92,6 +92,10 @@
          see-on-website text carry their own <a> tags). */
       .harmony-footer a, .harmony-headnote a { color: #544e49; text-decoration: underline; }
 
+      /* The stock pack styles every td and a; the frame's own cells and the
+         mark's link say their colour and font inline, so its rules decide
+         nothing (the mark's alt text shows when images are blocked). */
+
       @media only screen and (max-width: 600px) {
         .harmony-pad { padding-left: 20px !important; padding-right: 20px !important; }
         .harmony-content h1 { font-size: 24px !important; }
@@ -109,10 +113,10 @@
     <% small = "font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 150%; color: #544e49;" %>
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#faf7f1" style="background-color: #faf7f1; border-collapse: collapse;">
       <tr>
-        <td align="center" style="padding: 0 9px;">
+        <td align="center" style="padding: 0 9px; font-family: Arial, Helvetica, sans-serif; color: #544e49;">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="570" style="width: 100%; max-width: 570px; border-collapse: collapse;">
             <tr>
-              <td align="center" style="padding: 21px 0;">
+              <td align="center" style="padding: 21px 0; font-family: Arial, Helvetica, sans-serif; color: #544e49; font-size: 14px;">
                 <%= render partial: "layouts/decidim/mailer_logo", locals: { organization: @organization } %>
               </td>
             </tr>
@@ -125,7 +129,7 @@
               </td>
             </tr>
             <tr>
-              <td class="harmony-pad" bgcolor="#ffffff" style="background-color: #ffffff; <%= pad %> padding-bottom: 30px;"><div style="height: 1px; line-height: 1px; font-size: 1px; background-color: #d9cfc1;">&nbsp;</div></td>
+              <td class="harmony-pad" bgcolor="#ffffff" style="background-color: #ffffff; <%= pad %> padding-bottom: 30px; font-family: Arial, Helvetica, sans-serif; color: #544e49;"><div style="height: 1px; line-height: 1px; font-size: 1px; background-color: #d9cfc1;">&nbsp;</div></td>
             </tr>
             <tr>
               <td class="harmony-pad harmony-footer" style="<%= pad %> padding-top: 24px; padding-bottom: 30px; text-align: left; <%= small %>">

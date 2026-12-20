@@ -7,9 +7,9 @@
 <% url = (defined?(custom_url_for_mail_root) && custom_url_for_mail_root.presence) ||
          @custom_url_for_mail_root.presence ||
          (organization && decidim.root_url(host: organization.host)) %>
-<% mark = image_tag(Harmony::Mail::MARK_URL, alt: Harmony::Mail::MARK_ALT, width: 64, style: "display: block; width: 64px; max-width: 64px; height: auto; border: 0; margin: 0 auto;") %>
+<% mark = image_tag(Harmony::Mail::MARK_URL, alt: Harmony::Mail::MARK_ALT, width: 64, style: "display: block; width: 64px; max-width: 64px; height: auto; border: 0; margin: 0 auto; color: #544e49; font-family: Arial, Helvetica, sans-serif; font-size: 14px;") %>
 <% if url %>
-  <%= link_to mark, url, style: "display: inline-block; text-decoration: none;" %>
+  <%= link_to mark, url, style: "display: inline-block; text-decoration: none; color: #544e49; font-family: Arial, Helvetica, sans-serif; font-size: 14px;" %>
 <% else %>
   <%= mark %>
 <% end %>

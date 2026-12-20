@@ -41,6 +41,21 @@ class MailLayoutTest < ActionMailer::TestCase
     assert_harmony_look(reset_password_html)
   end
 
+  # premailer inlines the stock decidim_email pack when the mail is sent. Its
+  # td and link rules must not decide the colour or font of anything, such as
+  # the mark's alt text when a mail app blocks images.
+  test "keeps Harmony's colours and font after premailer inlines the stock styles" do
+    Decidim::DecidimDeviseMailer.reset_password_instructions(@user, "a-token").deliver_now
+    mail = ActionMailer::Base.deliveries.last
+    doc = Nokogiri::HTML((mail.html_part || mail).body.to_s)
+    last = ->(style, prop) { style.to_s.scan(/(?:^|;)\s*#{prop}\s*:\s*([^;]+)/).flatten.last&.strip }
+    stock = doc.css("body [style]").select do |e|
+      last.call(e["style"], "color").to_s.match?(/#0a0a0a|#5295ad/i) || last.call(e["style"], "font-family").to_s.start_with?("Helvetica")
+    end
+
+    assert_empty(stock.map { |e| "#{e.name}: #{e["style"]}" })
+  end
+
   test "shows the Harmony mark even when the organisation has a logo" do
     @organization.logo.attach(io: Rails.public_path.join("socfed-mark-hires.png").open, filename: "logo.png")
     @organization.save!
