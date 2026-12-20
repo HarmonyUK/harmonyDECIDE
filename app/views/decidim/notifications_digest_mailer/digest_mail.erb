@@ -2,23 +2,24 @@
     Overrides decidim-core 0.31.5 notifications_digest_mailer/digest_mail.erb (same
     filename, so this wins the lookup). @socfed_digest comes from
     config/initializers/socfed_digest_grouping.rb. Each group renders
-    _socfed_group.html.erb. The preheader and socfed_footer_links slots are in
-    layouts/decidim/mailer.html.erb (memberscharter-59aa6b). -%>
+    _harmony_group.html.erb. The preheader and harmony_footer_links slots are in
+    layouts/decidim/mailer.html.erb. Colours and fonts follow Harmony's email
+    frame (design doc-3qn, bead harmony-ops-3e3eee). -%>
 <% content_for :preheader, t("socfed_digest.preheader", count: @socfed_digest.total_groups) %>
-<% content_for :socfed_footer_links do %>
-  <p style="margin: 0 0 8px 0; text-align: center; font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.6; color: #f4f2e8;"><%= link_to t("socfed_digest.change_emails"), decidim.notifications_settings_url(host: @organization.host), style: "font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; font-size: 12px; color: #f4f2e8; text-decoration: underline; font-weight: 700;" %></p>
+<% content_for :harmony_footer_links do %>
+  <p style="margin: 0 0 14px 0; text-align: left; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 150%; color: #544e49;"><%= link_to t("socfed_digest.change_emails"), decidim.notifications_settings_url(host: @organization.host), style: "font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #544e49; text-decoration: underline;" %></p>
 <% end %>
 <% date = l(@socfed_date, format: t("socfed_digest.date_format")) %>
-<div class="email-notifications-digest socfed-digest">
+<div class="email-notifications-digest harmony-digest">
   <h1 style="margin: 0 0 4px 0;"><%= @notifications_digest.header %></h1>
-  <p class="sfd-date" style="margin: 0 0 22px 0; font-size: 15px; color: #6b6862;"><%= @socfed_frequency == "weekly" ? t("socfed_digest.week_to", date: date) : date %></p>
+  <p class="harmony-digest-date" style="margin: 0 0 22px 0; font-size: 15px; color: #544e49;"><%= @socfed_frequency == "weekly" ? t("socfed_digest.week_to", date: date) : date %></p>
   <p class="email-greeting"><%= @notifications_digest.greeting %></p>
   <p class="email-intro"><%= @notifications_digest.intro %></p>
   <% @socfed_digest.groups.each do |group| %>
-    <%= render "decidim/notifications_digest_mailer/socfed_group", group: group %>
+    <%= render "decidim/notifications_digest_mailer/harmony_group", group: group %>
   <% end %>
   <% if @display_see_more_message %>
-    <p class="sfd-see-all" style="margin: 8px 0 18px 0; padding: 14px 0 0 0; border-top: 2px solid #e0dcd2;"><%= link_to @notifications_digest.see_more, decidim.notifications_url(host: @organization.host) %></p>
+    <p class="harmony-digest-see-all" style="margin: 8px 0 18px 0; padding: 14px 0 0 0; border-top: 2px solid #d9cfc1;"><%= link_to @notifications_digest.see_more, decidim.notifications_url(host: @organization.host) %></p>
   <% end %>
   <p class="email-closing" style="margin: 18px 0 0 0;"><%= @notifications_digest.outro %></p>
 </div>

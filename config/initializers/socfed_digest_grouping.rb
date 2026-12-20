@@ -35,7 +35,7 @@
 # calls html_safe. Only email_intro keeps the stock HTML, as stock does.
 #
 # Templates: app/views/decidim/notifications_digest_mailer/digest_mail.erb
-# and _socfed_group.html.erb. Copy: config/locales/socfed_digest.en.yml.
+# and _harmony_group.html.erb. Copy: config/locales/socfed_digest.en.yml.
 # Verify with verify_decidim_emails.rb (checks_digest.rb).
 module SocfedDigest
   MAX_GROUPS = 10

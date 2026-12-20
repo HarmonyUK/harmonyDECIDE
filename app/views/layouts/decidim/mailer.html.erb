@@ -1,13 +1,19 @@
-<%# socfed: house mail layout, bead memberscharter-59aa6b (epic 22a2ea, doc-jax decision 1).
-    Overrides decidim-core 0.31.5 layouts/decidim/mailer.html.erb for every Decidim mail.
-    Ported from email_templates/socfed-email-template.html without the CTA band,
-    the socials or the EmailOctopus footer. Same content_for slots as stock
-    (see_on_website, note, unsubscribe), plus preheader and socfed_footer_links
-    for the digest (memberscharter-0ee30e). The <style> rules below are inlined
-    by premailer (spike in memberscharter-d25fd8); the @media block is kept as a
-    <style> element. Verify with verify_decidim_emails.rb (checks_layout.rb). -%>
+<%# Harmony's email frame, design doc-3qn, bead harmony-ops-3e3eee.
+    Overrides decidim-core 0.32.3 layouts/decidim/mailer.html.erb for every Decidim mail.
+    Copies the Harmony Mosaico template that CiviMail uses (harmony-ops
+    config/email/harmony-mosaico-reference.html): the mark on cream, the message
+    on a white card at most 570px wide, red buttons, and the footer in grey on
+    cream. The website's lib/emailFrame.ts copies the same frame. Classic
+    Outlook ignores max-width, so an Outlook-only table holds the card at 570px,
+    as the reference does; the content cell breaks long words, because a
+    table cell otherwise grows to fit its longest word.
+    Slots: see_on_website, note, unsubscribe, preheader, and
+    harmony_footer_links (the digest fills it). The footer facts are in
+    config/initializers/harmony_mail.rb. The <style> rules below are inlined by
+    premailer; the @media block stays a <style> element.
+    Test: test/harmony/mail_layout_test.rb. -%>
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>" xmlns="http://www.w3.org/1999/xhtml" style="background-color: #f4f2e8;">
+<html lang="<%= I18n.locale %>" xmlns="http://www.w3.org/1999/xhtml" style="background-color: #faf7f1;">
   <head>
     <%= tag :meta, "http-equiv": "Content-Type", content: "text/html; charset=utf-8" %>
     <%= tag :meta, name: "viewport", content: "width=device-width, initial-scale=1.0" %>
@@ -15,131 +21,132 @@
     <meta name="format-detection" content="telephone=no, address=no, email=no, date=no, url=no">
     <meta name="color-scheme" content="light only">
     <meta name="supported-color-schemes" content="light only">
-    <meta name="socfed-mail-layout" content="22a2ea">
+    <meta name="harmony-mail-layout" content="3e3eee">
     <%= stylesheet_pack_tag "decidim_email" %>
     <style>
       /* House rules for Decidim's own mail classes. Each selector starts with
-         .sf-content so it beats the element-level rules in decidim-core's
+         .harmony-content so it beats the element-level rules in decidim-core's
          app/packs/stylesheets/decidim/legacy/email.scss; where that file uses a
-         more specific selector, ours repeats it after .sf-content. No
+         more specific selector, ours repeats it after .harmony-content. No
          !important outside the media query: many clients drop it inline. */
-      .sf-content p, .sf-content li {
-        font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.6; color: #2a2a2e; margin: 0 0 18px 0;
+      .harmony-content p, .harmony-content li {
+        font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 150%; color: #111010; margin: 0 0 16px 0;
       }
       /* The stock pack sets hyphens: auto on every td, which splits words in
          button labels; hyphenate only where the text says so. */
-      .sf-content td, .sf-content th {
-        font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; color: #2a2a2e; -webkit-hyphens: manual; -moz-hyphens: manual; hyphens: manual;
+      .harmony-content td, .harmony-content th {
+        font-family: Arial, Helvetica, sans-serif; color: #111010; -webkit-hyphens: manual; -moz-hyphens: manual; hyphens: manual;
       }
-      .sf-content b, .sf-content strong { font-weight: 700; }
-      .sf-content a { color: #9e2a18; text-decoration: underline; font-weight: 700; font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; }
-      .sf-content h1, .sf-content h2, .sf-content h3 {
-        font-family: 'Archivo', 'Archivo Narrow', 'Arial Narrow', Arial, sans-serif; font-weight: 800; color: #252428; line-height: 1.15; letter-spacing: 0.01em; margin: 0 0 14px 0;
+      .harmony-content b, .harmony-content strong { font-weight: 700; }
+      .harmony-content a { color: #b00e0e; text-decoration: underline; font-family: Arial, Helvetica, sans-serif; }
+      .harmony-content h1, .harmony-content h2, .harmony-content h3 {
+        font-family: Arial, Helvetica, sans-serif; font-weight: 700; color: #111010; line-height: 1.2; margin: 0 0 16px 0;
       }
-      .sf-content h1 { font-size: 28px; }
-      .sf-content h2 { font-size: 22px; }
-      .sf-content h3 { font-size: 19px; }
-      .sf-content ul, .sf-content ol { margin: 0 0 18px 0; padding: 0 0 0 24px; }
-      .sf-content li { margin: 0 0 8px 0; }
-      .sf-content center { min-width: 0; }
-      .sf-content img { max-width: 100%; height: auto; }
+      .harmony-content h1 { font-size: 26px; }
+      .harmony-content h2 { font-size: 22px; }
+      .harmony-content h3 { font-size: 18px; }
+      .harmony-content ul, .harmony-content ol { margin: 0 0 16px 0; padding: 0 0 0 24px; }
+      .harmony-content li { margin: 0 0 8px 0; }
+      .harmony-content center { min-width: 0; }
+      .harmony-content img { max-width: 100%; height: auto; }
 
       /* Comment text and quoted content. The stock event mail writes
          <blockquote><p><div>comment</div></p>: the parser closes that <p>
          before the <div>, leaving a blank <p> whose margin would pad the top. */
-      .sf-content blockquote { margin: 0 0 22px 0; padding: 2px 0 2px 16px; border-left: 4px solid #c23520; color: #2a2a2e; }
-      .sf-content blockquote p { margin: 0 0 10px 0; }
-      .sf-content blockquote > p { margin: 0; }
-      .sf-content blockquote p:last-child { margin-bottom: 0; }
+      .harmony-content blockquote { margin: 0 0 22px 0; padding: 2px 0 2px 16px; border-left: 4px solid #c71010; color: #111010; }
+      .harmony-content blockquote p { margin: 0 0 10px 0; }
+      .harmony-content blockquote > p { margin: 0; }
+      .harmony-content blockquote p:last-child { margin-bottom: 0; }
 
       /* Small print: the "why you got this" line and devise footnotes. */
-      .sf-content .email-closing, .sf-content .email-small { font-size: 15px; line-height: 1.5; color: #6b6862; }
+      .harmony-content .email-closing, .harmony-content .email-small { font-size: 14px; line-height: 150%; color: #544e49; }
 
       /* A call to action written as a paragraph link (password reset,
-         confirmations, the item link in event mails): a brick button. */
-      .sf-content p.email-button__cta { margin: 4px 0 24px 0; }
-      .sf-content p.email-button__cta a {
-        display: inline-block; padding: 12px 20px; background-color: #c23520; color: #f4f2e8; text-decoration: none;
-        font-family: 'Archivo', 'Archivo Narrow', 'Arial Narrow', Arial, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.3;
+         confirmations, the item link in event mails): a red button. */
+      .harmony-content p.email-button__cta { margin: 4px 0 24px 0; }
+      .harmony-content p.email-button__cta a {
+        display: inline-block; padding: 14px 24px; background-color: #c71010; color: #ffffff; text-decoration: none;
+        font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: normal; line-height: 1.3;
       }
       /* Invitations offer accept and decline: decline is an outline button. */
-      .sf-content p.email-button__cta.cta-decline a { background-color: #fbfaf6; color: #c23520; border: 2px solid #c23520; padding: 10px 18px; }
+      .harmony-content p.email-button__cta.cta-decline a { background-color: #ffffff; color: #c71010; border: 2px solid #c71010; padding: 12px 22px; }
 
-      /* Foundation button tables (newsletter opt-in, report, event buttons). */
-      .sf-content table.button table td { background-color: #c23520; border: 0; border-radius: 0; }
-      .sf-content table.button table td a {
-        display: block; padding: 12px 24px; color: #f4f2e8; background-color: #c23520; text-decoration: none; text-align: center; border: 0; border-radius: 0;
-        font-family: 'Archivo', 'Archivo Narrow', 'Arial Narrow', Arial, sans-serif; font-size: 17px; font-weight: 700; line-height: 1.3;
+      /* Foundation button tables (report and event buttons). */
+      .harmony-content table.button table td { background-color: #c71010; border: 0; border-radius: 0; }
+      .harmony-content table.button table td a {
+        display: block; padding: 14px 24px; color: #ffffff; background-color: #c71010; text-decoration: none; text-align: center; border: 0; border-radius: 0;
+        font-family: Arial, Helvetica, sans-serif; font-size: 18px; font-weight: normal; line-height: 1.3;
       }
 
-      /* The stock digest, until memberscharter-0ee30e replaces its template. */
-      .sf-content .email-notifications-digest .email-header { font-family: 'Archivo', 'Archivo Narrow', 'Arial Narrow', Arial, sans-serif; font-size: 17px; color: #252428; margin-bottom: 24px; }
-      .sf-content .email-notifications-digest .email-intro { font-size: 17px; line-height: 1.6; }
-      .sf-content .email-notifications-digest .email-closing { font-size: 15px; line-height: 1.5; }
-      .sf-content .email-notifications-digest .email-content-notifications { background-color: #f4f2e8; border-radius: 0; padding: 18px; margin: 24px 0; }
-      .sf-content .email-notifications-digest .email-content-notification p a {
-        display: inline; padding: 0; background-color: transparent; color: #9e2a18; text-decoration: underline;
-        font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; font-size: 17px;
+      /* The stock digest classes, which the grouped digest still uses. */
+      .harmony-content .email-notifications-digest .email-header { font-family: Arial, Helvetica, sans-serif; font-size: 18px; color: #111010; margin-bottom: 24px; }
+      .harmony-content .email-notifications-digest .email-intro { font-size: 16px; line-height: 150%; }
+      .harmony-content .email-notifications-digest .email-closing { font-size: 14px; line-height: 150%; }
+      .harmony-content .email-notifications-digest .email-content-notifications { background-color: #faf7f1; border-radius: 0; padding: 18px; margin: 24px 0; }
+      .harmony-content .email-notifications-digest .email-content-notification p a {
+        display: inline; padding: 0; background-color: transparent; color: #b00e0e; text-decoration: underline;
+        font-family: Arial, Helvetica, sans-serif; font-size: 16px;
       }
-      .sf-content .email-notifications-digest .email-notification-date { color: #6b6862; font-size: 14px; }
-      .sf-content .email-notifications-digest .email-element-separator { color: #e0dcd2; border-color: #e0dcd2; }
-      .sf-content .email-notifications-digest .email-btn { color: #9e2a18; border-color: #9e2a18; }
+      .harmony-content .email-notifications-digest .email-notification-date { color: #544e49; font-size: 14px; }
+      .harmony-content .email-notifications-digest .email-element-separator { color: #d9cfc1; border-color: #d9cfc1; }
+      .harmony-content .email-notifications-digest .email-btn { color: #b00e0e; border-color: #b00e0e; }
 
       /* Links in the slots outside the card (stock note, unsubscribe and
          see-on-website text carry their own <a> tags). */
-      .sf-footer a { color: #f4f2e8; text-decoration: underline; }
-      .sf-headnote a { color: #9e2a18; text-decoration: underline; }
+      .harmony-footer a, .harmony-headnote a { color: #544e49; text-decoration: underline; }
 
-      @media only screen and (max-width: 620px) {
-        .sf-container { width: 100% !important; }
-        .sf-pad { padding-left: 22px !important; padding-right: 22px !important; }
-        .sf-content h1 { font-size: 24px !important; }
+      /* The stock pack styles every td and a; the frame's own cells and the
+         mark's link say their colour and font inline, so its rules decide
+         nothing (the mark's alt text shows when images are blocked). */
+
+      @media only screen and (max-width: 600px) {
+        .harmony-pad { padding-left: 20px !important; padding-right: 20px !important; }
+        .harmony-content h1 { font-size: 24px !important; }
       }
     </style>
   </head>
-  <body style="margin: 0; padding: 0; background-color: #f4f2e8; font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif;">
+  <body style="margin: 0; padding: 0; background-color: #faf7f1; color: #544e49; font-family: Arial, Helvetica, sans-serif;">
     <% if content_for?(:preheader) %>
-      <div style="display: none; font-size: 1px; color: #f4f2e8; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden; mso-hide: all;">
+      <div style="display: none; font-size: 1px; color: #faf7f1; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden; mso-hide: all;">
         <%= yield(:preheader) %>
         &zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;
       </div>
     <% end %>
-    <% org_name = @organization ? organization_name(@organization).to_s.upcase_first : Decidim.application_name %>
-    <% root = @custom_url_for_mail_root.presence || (@organization && decidim.root_url(host: @organization.host)) %>
-    <% small = "font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.6;" %>
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color: #f4f2e8;">
+    <% pad = "padding-left: 42px; padding-right: 42px;" %>
+    <% small = "font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 150%; color: #544e49;" %>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#faf7f1" style="background-color: #faf7f1; border-collapse: collapse;">
       <tr>
-        <td align="center" style="padding: 24px 12px; text-align: center;">
-          <% if content_for?(:see_on_website) %>
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" class="sf-container" style="max-width: 600px; width: 100%;">
-              <tr><td align="center" class="sf-headnote" style="padding: 0 0 12px 0; text-align: center; <%= small %> color: #6b6862;"><%= yield(:see_on_website) %></td></tr>
-            </table>
-          <% end %>
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" class="sf-container" style="max-width: 600px; width: 100%; background-color: #fbfaf6; margin: 0 auto;">
+        <td align="center" style="padding: 0 9px; font-family: Arial, Helvetica, sans-serif; color: #544e49;">
+          <!--[if mso]><table role="presentation" width="570" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="570" style="width: 100%; max-width: 570px; border-collapse: collapse;">
             <tr>
-              <td align="center" style="background-color: #252428; padding: 26px 30px; text-align: center;">
+              <td align="center" style="padding: 21px 0; font-family: Arial, Helvetica, sans-serif; color: #544e49; font-size: 14px;">
                 <%= render partial: "layouts/decidim/mailer_logo", locals: { organization: @organization } %>
               </td>
             </tr>
-            <tr><td style="height: 6px; line-height: 6px; font-size: 1px; padding: 0; background-color: #c23520;">&nbsp;</td></tr>
+            <% if content_for?(:see_on_website) %>
+              <tr><td align="center" class="harmony-headnote" style="padding: 0 0 12px 0; text-align: center; <%= small %>"><%= yield(:see_on_website) %></td></tr>
+            <% end %>
             <tr>
-              <td class="sf-pad sf-content" style="background-color: #fbfaf6; padding: 36px 40px 30px 40px; text-align: left; font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.6; color: #2a2a2e; -webkit-hyphens: manual; hyphens: manual;">
+              <td class="harmony-pad harmony-content" bgcolor="#ffffff" style="background-color: #ffffff; <%= pad %> padding-top: 30px; padding-bottom: 14px; text-align: left; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 150%; color: #111010; -webkit-hyphens: manual; hyphens: manual; overflow-wrap: anywhere; word-break: break-word;">
                 <%= yield %>
               </td>
             </tr>
             <tr>
-              <td align="center" class="sf-footer" style="background-color: #252428; padding: 24px 30px; text-align: center; <%= small %> color: #f4f2e8;">
-                <% if root %>
-                  <p style="margin: 0 0 8px 0; text-align: center; <%= small %> color: #f4f2e8;"><%= link_to org_name, root, style: "#{small} color: #f4f2e8; text-decoration: underline; font-weight: 700;" %></p>
-                <% end %>
-                <%= yield(:socfed_footer_links) if content_for?(:socfed_footer_links) %>
-                <% if content_for?(:note) %><div style="margin: 0 0 8px 0; text-align: center; <%= small %> color: #a8a39a;"><%= yield(:note) %></div><% end %>
-                <% if content_for?(:unsubscribe) %><div style="margin: 0 0 8px 0; text-align: center; <%= small %> color: #a8a39a;"><%= yield(:unsubscribe) %></div><% end %>
-                <p style="margin: 0; text-align: center; font-family: 'Atkinson Hyperlegible', Helvetica, Arial, sans-serif; font-size: 11px; line-height: 1.5; color: #a8a39a;"><%= t("decidim.newsletter_mailer.newsletter.no_reply_notice") %></p>
+              <td class="harmony-pad" bgcolor="#ffffff" style="background-color: #ffffff; <%= pad %> padding-bottom: 30px; font-family: Arial, Helvetica, sans-serif; color: #544e49;"><div style="height: 1px; line-height: 1px; font-size: 1px; background-color: #d9cfc1;">&nbsp;</div></td>
+            </tr>
+            <tr>
+              <td class="harmony-pad harmony-footer" style="<%= pad %> padding-top: 24px; padding-bottom: 30px; text-align: left; <%= small %>">
+                <%= yield(:harmony_footer_links) if content_for?(:harmony_footer_links) %>
+                <% if content_for?(:note) %><div style="margin: 0 0 14px 0; <%= small %>"><%= yield(:note) %></div><% end %>
+                <% if content_for?(:unsubscribe) %><div style="margin: 0 0 14px 0; <%= small %>"><%= yield(:unsubscribe) %></div><% end %>
+                <p style="margin: 0 0 14px 0; <%= small %>"><%= Harmony::Mail::COMPANY %><br><%= Harmony::Mail::POSTAL_ADDRESS %></p>
+                <p style="margin: 0 0 14px 0; <%= small %>"><%= link_to Harmony::Mail::PRIVACY_LABEL, Harmony::Mail::PRIVACY_URL, style: "#{small} text-decoration: underline;" %></p>
+                <p style="margin: 0; <%= small %> font-size: 12px;"><%= t("decidim.newsletter_mailer.newsletter.no_reply_notice") %></p>
               </td>
             </tr>
-            <tr><td style="height: 6px; line-height: 6px; font-size: 1px; padding: 0; background-color: #c23520;">&nbsp;</td></tr>
           </table>
+          <!--[if mso]></td></tr></table><![endif]-->
         </td>
       </tr>
     </table>

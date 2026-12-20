@@ -1,16 +1,15 @@
-<%# The organisation's logo in the mail masthead. Ported from SocFed's house mark
-    (bead memberscharter-59aa6b), using the organisation's own logo instead.
-    Overrides decidim-core layouts/decidim/_mailer_logo.html.erb. Stock
+<%# The Harmony mark at the top of every mail, as in the Harmony Mosaico template
+    (design doc-3qn, bead harmony-ops-3e3eee). It does not use the
+    organisation's uploaded logo, so Decidim mail matches CiviMail and the
+    website. Overrides decidim-core layouts/decidim/_mailer_logo.html.erb. Stock
     newsletter template cells also render this partial and pass
     custom_url_for_mail_root as a local. -%>
 <% url = (defined?(custom_url_for_mail_root) && custom_url_for_mail_root.presence) ||
          @custom_url_for_mail_root.presence ||
          (organization && decidim.root_url(host: organization.host)) %>
-<% alt = organization ? organization_name(organization).to_s.upcase_first : Decidim.application_name %>
-<% logo_url = organization&.logo&.attached? ? organization.attached_uploader(:logo).url(host: organization.host) : nil %>
-<% mark = logo_url ? image_tag(logo_url, alt: alt, height: 72, style: "display: block; height: 72px; margin: 0 auto;") : alt %>
+<% mark = image_tag(Harmony::Mail::MARK_URL, alt: Harmony::Mail::MARK_ALT, width: 64, style: "display: block; width: 64px; max-width: 64px; height: auto; border: 0; margin: 0 auto; color: #544e49; font-family: Arial, Helvetica, sans-serif; font-size: 14px;") %>
 <% if url %>
-  <%= link_to mark, url, style: "display: inline-block; text-decoration: none;" %>
+  <%= link_to mark, url, style: "display: inline-block; text-decoration: none; color: #544e49; font-family: Arial, Helvetica, sans-serif; font-size: 14px;" %>
 <% else %>
   <%= mark %>
 <% end %>
