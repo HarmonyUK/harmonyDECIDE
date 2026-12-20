@@ -3,7 +3,10 @@
     Copies the Harmony Mosaico template that CiviMail uses (harmony-ops
     config/email/harmony-mosaico-reference.html): the mark on cream, the message
     on a white card at most 570px wide, red buttons, and the footer in grey on
-    cream. The website's lib/emailFrame.ts copies the same frame.
+    cream. The website's lib/emailFrame.ts copies the same frame. Classic
+    Outlook ignores max-width, so an Outlook-only table holds the card at 570px,
+    as the reference does; the content cell breaks long words, because a
+    table cell otherwise grows to fit its longest word.
     Slots: see_on_website, note, unsubscribe, preheader, and
     harmony_footer_links (the digest fills it). The footer facts are in
     config/initializers/harmony_mail.rb. The <style> rules below are inlined by
@@ -114,6 +117,7 @@
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#faf7f1" style="background-color: #faf7f1; border-collapse: collapse;">
       <tr>
         <td align="center" style="padding: 0 9px; font-family: Arial, Helvetica, sans-serif; color: #544e49;">
+          <!--[if mso]><table role="presentation" width="570" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="570" style="width: 100%; max-width: 570px; border-collapse: collapse;">
             <tr>
               <td align="center" style="padding: 21px 0; font-family: Arial, Helvetica, sans-serif; color: #544e49; font-size: 14px;">
@@ -124,7 +128,7 @@
               <tr><td align="center" class="harmony-headnote" style="padding: 0 0 12px 0; text-align: center; <%= small %>"><%= yield(:see_on_website) %></td></tr>
             <% end %>
             <tr>
-              <td class="harmony-pad harmony-content" bgcolor="#ffffff" style="background-color: #ffffff; <%= pad %> padding-top: 30px; padding-bottom: 14px; text-align: left; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 150%; color: #111010; -webkit-hyphens: manual; hyphens: manual;">
+              <td class="harmony-pad harmony-content" bgcolor="#ffffff" style="background-color: #ffffff; <%= pad %> padding-top: 30px; padding-bottom: 14px; text-align: left; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 150%; color: #111010; -webkit-hyphens: manual; hyphens: manual; overflow-wrap: anywhere; word-break: break-word;">
                 <%= yield %>
               </td>
             </tr>
@@ -142,6 +146,7 @@
               </td>
             </tr>
           </table>
+          <!--[if mso]></td></tr></table><![endif]-->
         </td>
       </tr>
     </table>

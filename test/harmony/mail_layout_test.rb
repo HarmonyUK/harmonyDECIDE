@@ -56,6 +56,20 @@ class MailLayoutTest < ActionMailer::TestCase
     assert_empty(stock.map { |e| "#{e.name}: #{e["style"]}" })
   end
 
+  # Classic Outlook ignores max-width: an Outlook-only table holds the card at
+  # 570px, as the Mosaico reference does. A table cell grows to fit its longest
+  # word, so the content cell breaks long words. Both checked as sent.
+  test "holds the card at 570px in Outlook and breaks long words, after premailer" do
+    Decidim::DecidimDeviseMailer.reset_password_instructions(@user, "a-token").deliver_now
+    html = (ActionMailer::Base.deliveries.last.html_part || ActionMailer::Base.deliveries.last).body.to_s
+    content = Nokogiri::HTML(html).at_css("td.harmony-content")
+
+    assert_includes html, '<!--[if mso]><table role="presentation" width="570" align="center"'
+    assert_includes html, "<!--[if mso]></td></tr></table><![endif]-->"
+    assert_includes content["style"], "overflow-wrap: anywhere"
+    assert_includes content["style"], "word-break: break-word"
+  end
+
   test "shows the Harmony mark even when the organisation has a logo" do
     @organization.logo.attach(io: Rails.public_path.join("socfed-mark-hires.png").open, filename: "logo.png")
     @organization.save!
